@@ -103,7 +103,7 @@ backend/app/
 
 ### ルーター登録
 - 業務 API は `/api` 配下。`app/routers/<feature>.py` に `APIRouter` を定義し、`app/routers/__init__.py` の `register_routers` 内で `api_router.include_router(...)` を 1 行追加する。
-- ヘルスチェック（`/health`、`/health/db`、`/health/gemini`）のパスとレスポンス形式は変更しない。
+- ヘルスチェック（`/health`、`/health/db`、`/health/gemini`）のパスとレスポンス形式（`{"status", "detail"}`）は変更しない。公開ヘルスチェックには DB バージョン・モデル名・プロジェクト ID・例外型名などの診断情報を含めず、`/health/gemini` から推論・SDK の初期化・認証などの外部通信を行わない（実推論の疎通確認は管理者用の `backend/scripts/check_gemini.py`）。
 - `app.main:app`（Cloud Run / Docker の起動対象）と `create_app()` を維持する。ミドルウェアの順序（外側から CORS → UnhandledExceptionMiddleware）を変えない。
 
 ### DB Session とトランザクション
@@ -132,7 +132,7 @@ backend/app/
 
 ### Gemini 連携
 - Gemini 呼び出しは `integrations/` に集約する（`app.integrations.gemini` の `GeminiDep` / `GeminiClient.generate_text`）。
-- **Gemini のエラー詳細（HTTP ステータス、エラーメッセージ、スタックトレース）や秘密情報をレスポンスに含めない。** レスポンスには汎用的なメッセージ（業務 API は 503 `ai_unavailable`）や例外の型名のみを返す（`routers/health.py` の `health_gemini` が参考実装）。上流のエラーメッセージ・本文はログにも出さず、型名・分類・検証済みのステータスのみを記録する。
+- **Gemini のエラー詳細（HTTP ステータス、エラーメッセージ、スタックトレース）や秘密情報をレスポンスに含めない。** レスポンスには汎用的なメッセージ（業務 API は 503 `ai_unavailable`）や例外の型名のみを返す（`integrations/gemini.py` の `GeminiClient.generate_text` が参考実装）。上流のエラーメッセージ・本文はログにも出さず、型名・分類・検証済みのステータスのみを記録する。
 - タイムアウトは `GEMINI_TIMEOUT_SECONDS`（既定 30 秒、SDK にはミリ秒で渡す）。無制限にしない。自動リトライは導入していない。
 - テストでは Gemini を実際に呼ばず、モック化する（`app.dependency_overrides[get_gemini_client]` でフェイクに差し替える）。
 

@@ -10,7 +10,7 @@ from app.integrations.gemini import (
     GeminiNotConfiguredError,
     get_gemini_client,
 )
-from app.main import app, create_app
+from app.main import create_app
 
 
 class FakeResponse:
@@ -114,23 +114,6 @@ def test_dependency_can_be_overridden_in_business_api():
     assert "Boom" not in res.text
 
 
-def test_health_gemini_success(monkeypatch):
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "test-project")
-    monkeypatch.setenv("GEMINI_MODEL", "test-model")
-    monkeypatch.setattr(genai, "Client", fake_genai_client([], text=" がんばって "))
-
-    res = TestClient(app).get("/health/gemini")
-    assert res.status_code == 200
-    assert res.json() == {"status": "ok", "detail": "test-model: がんばって"}
-
-
-def test_health_gemini_not_configured(monkeypatch):
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "")
-    res = TestClient(app).get("/health/gemini")
-    assert res.status_code == 503
-    assert res.json() == {"status": "ng", "detail": "GOOGLE_CLOUD_PROJECT is not configured"}
-
-
 def test_timeout_is_configurable(monkeypatch):
     calls: list = []
     monkeypatch.setattr(genai, "Client", fake_genai_client(calls))
@@ -168,7 +151,6 @@ def test_timeout_becomes_safe_503(monkeypatch, caplog):
 
     with caplog.at_level("DEBUG"):
         res = TestClient(test_app).post("/test/describe")
-        health = TestClient(app).get("/health/gemini")
 
     assert res.status_code == 503
     assert res.json()["error"] == {
@@ -176,11 +158,8 @@ def test_timeout_becomes_safe_503(monkeypatch, caplog):
         "message": GeminiError.message,
         "details": None,
     }
-    # 既存のヘルスチェック契約: {"status": "ng", "detail": <例外の型名>}
-    assert health.status_code == 503
-    assert health.json() == {"status": "ng", "detail": "ReadTimeout"}
     assert "category=timeout" in caplog.text
-    for text in (res.text, health.text, caplog.text):
+    for text in (res.text, caplog.text):
         assert secret not in text
 
 
@@ -192,14 +171,15 @@ def test_sdk_api_error_is_not_leaked(monkeypatch, caplog):
         500, {"error": {"code": 500, "message": secret, "status": "INTERNAL"}}
     )
     monkeypatch.setattr(genai, "Client", fake_genai_client([], error=error))
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "p")
+    client = GeminiClient(Settings(google_cloud_project="p"))
 
     with caplog.at_level("DEBUG"):
-        res = TestClient(app).get("/health/gemini")
+        with pytest.raises(GeminiError) as exc_info:
+            client.generate_text("prompt")
 
-    assert res.json() == {"status": "ng", "detail": "ServerError"}
+    assert exc_info.value.cause_type == "ServerError"
     assert "code=500" in caplog.text and "status=INTERNAL" in caplog.text
-    assert secret not in res.text
+    assert secret not in str(exc_info.value)
     assert secret not in caplog.text
 
 
@@ -230,11 +210,12 @@ def test_sdk_client_error_with_alnum_secret_status(monkeypatch, caplog):
     secret = "SYNTHSECRET4K2M"
     error = errors.ClientError(400, {"error": {"code": 400, "message": "m", "status": secret}})
     monkeypatch.setattr(genai, "Client", fake_genai_client([], error=error))
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "p")
+    client = GeminiClient(Settings(google_cloud_project="p"))
     with caplog.at_level("DEBUG"):
-        res = TestClient(app).get("/health/gemini")
-    assert res.json() == {"status": "ng", "detail": "ClientError"}
-    assert secret not in caplog.text and secret not in res.text
+        with pytest.raises(GeminiError) as exc_info:
+            client.generate_text("prompt")
+    assert exc_info.value.cause_type == "ClientError"
+    assert secret not in caplog.text and secret not in str(exc_info.value)
 
 
 @pytest.mark.parametrize(

@@ -52,6 +52,7 @@ FastAPI（Python）製の API サーバーです。Cloud Run にデプロイし�
 │   │   └── integrations/    # 外部連携（Gemini など）
 │   ├── migrations/          # Alembic マイグレーション（target.py: 接続先の安全確認）
 │   ├── alembic.ini
+│   ├── scripts/check_gemini.py  # 管理者用: Gemini の実推論による疎通確認（手動実行）
 │   └── tests/
 ├── ml/                      # 機械学習（準備中）
 ├── infra/                   # GCP 構築・デプロイスクリプト
@@ -138,6 +139,33 @@ alembic -x target=local check                                    # モデルと 
 - 複数ブランチで同時にマイグレーションを作ると head が分岐します。マージ後に `alembic heads` で確認し、`alembic merge` か `down_revision` の付け替えで 1 本にしてください。
 - **本番（Cloud SQL）へのマイグレーションは、別途承認された手順でのみ行います**（手順は未確定。自動適用はしません）。
 
+## ヘルスチェック（公開）
+
+| エンドポイント | 確認内容 | 正常（200） | 異常（503） |
+| --- | --- | --- | --- |
+| `GET /health` | アプリの起動 | `{"status": "ok", "detail": "FastAPI on Cloud Run is running"}` | — |
+| `GET /health/db` | 実際に DB へ接続して `SELECT 1` | `{"status": "ok", "detail": "Database available"}` | `{"status": "ng", "detail": "Database unavailable"}` |
+| `GET /health/gemini` | **設定の有無のみ**（推論・認証・通信はしない） | `{"status": "ok", "detail": "Gemini configured"}` | `{"status": "ng", "detail": "Gemini not configured"}` |
+
+- `/health/gemini` の 200 は「必要な設定がある」ことだけを示し、認証や推論の成功を意味しません。
+- `/health/db` はヘルスチェック専用の小さな接続プール（最大 2 接続）を使い、プール待ち 2 秒・接続確立 3 秒・クエリ 2 秒（サーバー側の `statement_timeout`）で打ち切ります。
+
+## Gemini の疎通確認（管理者用・手動）
+
+実推論による疎通確認は、公開 API ではなく手動実行のスクリプトで行います。
+
+```bash
+cd backend && source .venv/bin/activate
+python -m scripts.check_gemini                   # 何もせず終了（実行方法を表示）
+python -m scripts.check_gemini --run-inference   # 実際に Gemini で推論する
+```
+
+- **`--run-inference` を付けると Vertex AI に実際のリクエストが送られ、利用料金が発生する可能性があります。**
+- 設定はアプリと同じ（`GOOGLE_CLOUD_PROJECT`・`GOOGLE_CLOUD_LOCATION`・`GEMINI_MODEL`・`GEMINI_TIMEOUT_SECONDS`（既定 30 秒））を環境変数か `backend/.env` から読みます。
+- 必要な権限: 実行する認証情報（`gcloud auth application-default login` のユーザー、またはサービスアカウント）に、対象プロジェクトの Vertex AI ユーザー（`roles/aiplatform.user`）相当の権限と、Vertex AI API の有効化が必要です。
+- 終了コード: `0` 成功 / `1` 推論に失敗 / `2` 実行しなかった（オプションなし・未設定・設定エラー）。
+- 生成結果・プロジェクト ID・認証情報・上流の例外詳細は出力しません。
+
 ## バックエンドの開発規約
 
 詳細は [CLAUDE.md](CLAUDE.md) の「3. バックエンド固有のルール」を参照してください。要点:
@@ -148,7 +176,7 @@ alembic -x target=local check                                    # モデルと 
   ```json
   {"error": {"code": "not_found", "message": "商品が見つかりません", "details": null}}
   ```
-  422 の `details` は `[{"loc": [...], "type": "...", "msg": "..."}]`（入力値は含まれません）。想定外の例外は 500 `internal_error` になり、ログには例外の型名・分類・スタック位置だけが出ます。ヘルスチェック API（`/health*`）は従来の `{"status", "detail"}` 形式のままです。
+  422 の `details` は `[{"loc": [...], "type": "...", "msg": "..."}]`（入力値は含まれません）。想定外の例外は 500 `internal_error` になり、ログには例外の型名・分類・スタック位置だけが出ます。ヘルスチェック API（`/health*`）は `{"status", "detail"}` 形式です（上の「ヘルスチェック」参照）。
 - **OpenAPI**: 422 は自動で共通エラーモデルになります。その他のエラーは `responses=error_responses(404, 409)`（`app.schemas.errors`）で載せます。
 - **ルーター**: 業務 API は `/api` 配下です。`app/routers/<feature>.py` を作成し、`app/routers/__init__.py` の `register_routers` に 1 行追加します。
 - **Gemini**: `app.integrations.gemini` の `GeminiDep`（`GeminiClient.generate_text`）を使います。タイムアウトは `GEMINI_TIMEOUT_SECONDS`（既定 30 秒）、自動リトライなし。失敗・タイムアウト時は 503 `ai_unavailable`。テストでは `app.dependency_overrides[get_gemini_client]` でフェイクに差し替え、実 API は呼びません。

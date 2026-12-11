@@ -10,7 +10,7 @@
 
 from functools import lru_cache
 
-from sqlalchemy import Engine, MetaData, create_engine
+from sqlalchemy import Engine, MetaData, create_engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -37,6 +37,39 @@ def get_engine() -> Engine | None:
     if not url:
         return None
     return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=2)
+
+
+# 公開 DB ヘルスチェック専用 Engine の上限（業務用の get_engine とは別のプールを使う）
+HEALTH_POOL_TIMEOUT_SECONDS = 2  # プールから接続を借りる待ち時間
+HEALTH_CONNECT_TIMEOUT_SECONDS = 3  # libpq の接続確立（TCP / Unix ソケット・認証）
+HEALTH_STATEMENT_TIMEOUT_MS = 2000  # サーバー側でクエリを打ち切る（statement_timeout）
+
+
+@lru_cache
+def get_health_engine() -> Engine | None:
+    """公開 DB ヘルスチェック専用の小さな Engine。
+
+    - 業務用プールを消費しない（ヘルスチェックへの大量アクセスで業務 API の接続が枯渇しない）。
+    - 接続数は最大 2。プール待ち・接続確立・クエリの各処理に有限の上限を設ける。
+      クエリの上限はサーバー側の statement_timeout なので、打ち切られた処理が DB に残らない。
+    """
+    url = get_settings().sqlalchemy_url
+    if not url:
+        return None
+    connect_args: dict[str, object] = {}
+    if make_url(url).get_backend_name() == "postgresql":
+        connect_args = {
+            "connect_timeout": HEALTH_CONNECT_TIMEOUT_SECONDS,
+            "options": f"-c statement_timeout={HEALTH_STATEMENT_TIMEOUT_MS}",
+        }
+    return create_engine(
+        url,
+        pool_size=1,
+        max_overflow=1,
+        pool_timeout=HEALTH_POOL_TIMEOUT_SECONDS,
+        pool_pre_ping=True,
+        connect_args=connect_args,
+    )
 
 
 @lru_cache
