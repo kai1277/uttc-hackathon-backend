@@ -64,13 +64,14 @@
 ```bash
 docker compose up -d                 # ローカル DB（リポジトリのルートで）
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && source .venv/bin/activate   # Worktree ごとに作成
 pip install -r requirements-dev.txt
 cp .env.example .env
+alembic -x target=local upgrade head # ローカル DB にマイグレーションを適用
 uvicorn app.main:app --reload --port 8080
 ```
 
-**検証（必須）:** 実装完了時は `backend/` で `ruff check .` と `pytest -q` を実行し、両方が通ることを確認する（CI と同じ内容）。
+**検証（必須）:** 実装完了時は `backend/` で `ruff check .` と `pytest -q` を実行し、両方が通ることを確認する（CI と同じ内容）。テストは外部サービス（本番 DB・Gemini）に接続しない。
 
 ---
 
@@ -81,30 +82,59 @@ uvicorn app.main:app --reload --port 8080
 
 ```
 backend/app/
-├── main.py           # FastAPI アプリ生成・ミドルウェア・ルーター登録のみ
+├── main.py           # FastAPI アプリ生成・ミドルウェア・例外ハンドラー・ルーター登録のみ
 ├── config.py         # 環境変数による設定
-├── db.py             # エンジン・セッション
+├── db.py             # Engine・Session Factory・DeclarativeBase（Base）
+├── errors.py         # 業務エラー（AppError 系）と例外ハンドラー
+├── middleware.py     # 想定外の例外を安全な 500 に変換する ASGI ミドルウェア
+├── safe_logging.py   # ログ用の安全な例外要約・uvicorn.error のフィルター
+├── openapi.py        # OpenAPI の 422 を共通エラーモデルに差し替え
 ├── routers/          # エンドポイント定義（入出力の受け渡しのみ）
-├── schemas/          # Pydantic のリクエスト / レスポンス型
+├── schemas/          # Pydantic のリクエスト / レスポンス型（errors.py: 共通エラーモデル）
 ├── models/           # SQLAlchemy の ORM モデル
-├── services/         # ビジネスロジック
-├── repositories/     # DB アクセス
+├── services/         # ビジネスロジック（未作成）
+├── repositories/     # DB アクセス（未作成）
 ├── dependencies/     # FastAPI の Depends（DB セッション、認証など）
 └── integrations/     # 外部サービス連携（Gemini、ML 推論の読み込み等）
 ```
-- 現状は `routers/health.py` のみの初期状態。ディレクトリは必要になったタスクで作成する（空ディレクトリを先回りで作らない）。
+- 共通基盤（DB Session・共通エラー・Gemini 連携・Alembic）は導入済み。`services/`・`repositories/` などは必要になったタスクで作成する（空ディレクトリを先回りで作らない）。
 - **Router にビジネスロジックを集中させない。** Router → services → repositories / integrations の順に責務を分ける。
 - リクエスト・レスポンスは Pydantic で型定義し、エンドポイントには `response_model` または戻り値型を付ける。ORM モデルをそのままレスポンスに返さない。
 
-### DB スキーマ
-- DB スキーマは **Alembic** で管理する方針とする（現状未導入。導入は専用タスクとして扱う）。
+### ルーター登録
+- 業務 API は `/api` 配下。`app/routers/<feature>.py` に `APIRouter` を定義し、`app/routers/__init__.py` の `register_routers` 内で `api_router.include_router(...)` を 1 行追加する。
+- ヘルスチェック（`/health`、`/health/db`、`/health/gemini`）のパスとレスポンス形式（`{"status", "detail"}`）は変更しない。公開ヘルスチェックには DB バージョン・モデル名・プロジェクト ID・例外型名などの診断情報を含めず、`/health/gemini` から推論・SDK の初期化・認証などの外部通信を行わない（実推論の疎通確認は管理者用の `backend/scripts/check_gemini.py`）。
+- `app.main:app`（Cloud Run / Docker の起動対象）と `create_app()` を維持する。ミドルウェアの順序（外側から CORS → UnhandledExceptionMiddleware）を変えない。
+
+### DB Session とトランザクション
+- **1 リクエスト = 1 Session。** エンドポイントの引数に `db: DbSession`（`app.dependencies.db`）を書いて受け取る。Session を自分で作らない。
+- **repositories は commit しない**（`add` / `flush` / `select` のみ）。
+- **services がユースケースの境界で `db.commit()` を明示的に呼ぶ**（読み取りのみなら不要）。commit しなかった変更は close 時に破棄される。
+- 例外が発生すると `get_db` が rollback し、最後に必ず close する。`IntegrityError` などは services で捕捉し、`ConflictError` などの業務エラーに変換する。
+- **同期の SQLAlchemy 操作を `async def` から直接呼ばない。** DB を使うエンドポイント・依存関数は `def`（同期）で定義する（FastAPI がスレッドプールで実行する）。
+
+### DB スキーマ（Alembic）
+- DB スキーマは **Alembic** で管理する（導入済み。`backend/alembic.ini`、`backend/migrations/`）。
+- モデルは `app.db.Base` を継承して `app/models/<name>.py` に定義し、`app/models/__init__.py` で import する（Alembic の autogenerate が検出できるようにするため）。
+- **ローカルのマイグレーションは必ず `alembic -x target=local ...` で実行する。** `target=local` は docker compose の DB（`postgres@localhost:5432/furima`）に固定され、シェルの `DATABASE_URL`・`backend/.env`・Cloud SQL 設定を参照しない。接続先が不一致なら接続前に停止する。
+- `-x target=settings`（アプリの設定を使う）は、別途承認された手順でのみ使う。本番（Cloud SQL）へのマイグレーションを独断で実行しない。
+- 生成したマイグレーションは必ず目視で確認し、ローカルで `upgrade` → `downgrade -1` → `upgrade` を確認する。共有のローカル DB への適用は事前に報告する。
 - `Base.metadata.create_all()` 等によるアプリ起動時の暗黙的なスキーマ変更を行わない。
 - スキーマ変更は §1 のとおり事前に報告する。
 
+### エラーレスポンスとログ
+- 業務エラーは `app.errors` の `AppError` 系（`NotFoundError`、`ConflictError`、`ForbiddenError` など）を raise する。レスポンスは共通形式 `{"error": {"code", "message", "details"}}`（モデルは `app.schemas.errors`）。
+- **`AppError` の `message` と `details` はそのまま公開される。** 画面に表示してよい内容だけを渡し、例外メッセージ・SQL・接続情報・上流 API のエラー本文・トークン・ユーザーの入力値などの内部診断情報を渡さない。
+- 422 の `details` は `loc`（公開してよいと確認できたフィールド名・配列インデックスのみ）・`type`・固定の `msg` だけを返す。入力値・入力由来のキー・Pydantic の `msg` / `ctx` を返さない。
+- 想定外の例外は `UnhandledExceptionMiddleware` が 500 `internal_error`（固定メッセージ）に変換する。`HTTPException` の 5xx の `detail` も公開しない。
+- OpenAPI: 422 は自動で共通エラーモデルになる。その他のエラーは `responses=error_responses(404, 409)` で記載する。
+- **ログに秘密情報を出さない。** 例外メッセージ（`str(e)`）・SQL パラメーター・接続 URL・パスワード・トークン・上流 API の本文・ユーザー入力をログに書かない。ログには例外の型名・安全な分類・処理名・検証済みのステータス・リクエスト ID だけを出す（`app.safe_logging.exception_summary` / `classify_exception` を使う）。ロガーは `app.safe_logging.logger` を使う。
+
 ### Gemini 連携
-- Gemini 呼び出しは `integrations/` に集約する。
-- **Gemini のエラー詳細（HTTP ステータス、エラーメッセージ、スタックトレース）や秘密情報をレスポンスに含めない。** 詳細はサーバーログ（`logging`）にのみ出し、レスポンスには汎用的なメッセージや例外の型名のみを返す（`routers/health.py` の `health_gemini` が参考実装）。
-- テストでは Gemini を実際に呼ばず、モック化する。
+- Gemini 呼び出しは `integrations/` に集約する（`app.integrations.gemini` の `GeminiDep` / `GeminiClient.generate_text`）。
+- **Gemini のエラー詳細（HTTP ステータス、エラーメッセージ、スタックトレース）や秘密情報をレスポンスに含めない。** レスポンスには汎用的なメッセージ（業務 API は 503 `ai_unavailable`）や例外の型名のみを返す（`integrations/gemini.py` の `GeminiClient.generate_text` が参考実装）。上流のエラーメッセージ・本文はログにも出さず、型名・分類・検証済みのステータスのみを記録する。
+- タイムアウトは `GEMINI_TIMEOUT_SECONDS`（既定 30 秒、SDK にはミリ秒で渡す）。無制限にしない。自動リトライは導入していない。
+- テストでは Gemini を実際に呼ばず、モック化する（`app.dependency_overrides[get_gemini_client]` でフェイクに差し替える）。
 
 ### 機械学習（`ml/`）
 - **学習処理と推論処理を分離する。** 学習は `ml/` のスクリプトで行い、バックエンドは学習済みモデルを読み込んで推論のみ行う。
