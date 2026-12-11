@@ -1,14 +1,10 @@
-import logging
-
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.config import get_settings
 from app.db import get_engine
-
-# uvicorn が設定済みのロガーを使い、Cloud Run のログ（stderr）に確実に出す
-logger = logging.getLogger("uvicorn.error")
+from app.integrations.gemini import GeminiError, get_gemini_client
 
 router = APIRouter(prefix="/health", tags=["health"])
 
@@ -39,30 +35,10 @@ def health_gemini() -> JSONResponse:
             {"status": "ng", "detail": "GOOGLE_CLOUD_PROJECT is not configured"}, status_code=503
         )
     try:
-        from google import genai
-
-        client = genai.Client(
-            vertexai=True,
-            project=settings.google_cloud_project,
-            location=settings.google_cloud_location,
+        reply = get_gemini_client().generate_text(
+            "フリマアプリの開発者に一言だけ励ましの言葉をください（30文字以内）。"
         )
-        res = client.models.generate_content(
-            model=settings.gemini_model,
-            contents="フリマアプリの開発者に一言だけ励ましの言葉をください（30文字以内）。",
-        )
-        detail = f"{settings.gemini_model}: {(res.text or '').strip()}"
-        return JSONResponse({"status": "ok", "detail": detail})
-    except Exception as e:  # noqa: BLE001
-        # 詳細（HTTPステータス・エラーメッセージ・スタックトレース）は内部ログにのみ出す。
-        # 公開レスポンスには例外の型名だけを返す。
-        logger.exception(
-            "Gemini health check failed: model=%s location=%s error=%s "
-            "code=%s status=%s message=%s",
-            settings.gemini_model,
-            settings.google_cloud_location,
-            type(e).__name__,
-            getattr(e, "code", None),
-            getattr(e, "status", None),
-            getattr(e, "message", None),
-        )
-        return JSONResponse({"status": "ng", "detail": type(e).__name__}, status_code=503)
+        return JSONResponse({"status": "ok", "detail": f"{settings.gemini_model}: {reply}"})
+    except GeminiError as e:
+        # 詳細は integrations.gemini がサーバーログに出す。公開レスポンスには例外の型名だけを返す。
+        return JSONResponse({"status": "ng", "detail": e.cause_type}, status_code=503)

@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +23,8 @@ class Settings(BaseSettings):
     google_cloud_project: str | None = None
     google_cloud_location: str = "global"
     gemini_model: str = "gemini-3.5-flash"
+    # Gemini 1 リクエストあたりのタイムアウト（秒、0.001〜300）。SDK にはミリ秒に変換して渡す
+    gemini_timeout_seconds: float = Field(default=30.0, ge=0.001, le=300)
 
     # CORS: カンマ区切り（例: https://xxx.vercel.app,http://localhost:5173）
     cors_origins: str = "http://localhost:5173"
