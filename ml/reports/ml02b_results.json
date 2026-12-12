@@ -1,0 +1,3135 @@
+{
+ "data": {
+  "synthetic": true,
+  "n_items": 1000,
+  "n_catalog": 906,
+  "n_candidates_listed": 641,
+  "n_queries": {
+   "catalog_val": 470,
+   "catalog_test": 436,
+   "new_val": 47,
+   "new_test": 47
+  },
+  "n_categories": 10,
+  "n_product_types": 47,
+  "n_related_groups": 23,
+  "status_counts": {
+   "listed": 712,
+   "reserved": 44,
+   "sold": 196,
+   "withdrawn": 48
+  },
+  "condition_counts": {
+   "fair": 169,
+   "good": 294,
+   "like_new": 238,
+   "new": 154,
+   "poor": 96,
+   "very_poor": 49
+  },
+  "category_counts": {
+   "PC・周辺機器": 105,
+   "アウトドア用品": 126,
+   "ゲーム": 63,
+   "スポーツ用品": 105,
+   "スマートフォン": 87,
+   "ファッション": 110,
+   "家具": 105,
+   "家電": 110,
+   "日用品": 105,
+   "本": 84
+  },
+  "empty_description": 30,
+  "brand_null": 356,
+  "mean_relevant_per_query": 12.9426
+ },
+ "validation": {
+  "C0": {
+   "label": "category_match(newest)",
+   "catalog_val": {
+    "@5": {
+     "reduction": 0.0,
+     "precision": 0.2051,
+     "recall": 0.08,
+     "hit": 0.6638,
+     "ndcg": 0.324,
+     "related": 0.5626,
+     "same_category": 1.0,
+     "n_queries": 470,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "category": 1.0
+     }
+    },
+    "@10": {
+     "reduction": 0.0,
+     "precision": 0.2032,
+     "recall": 0.1577,
+     "hit": 0.9191,
+     "ndcg": 0.3227,
+     "related": 0.5589,
+     "same_category": 1.0,
+     "n_queries": 470,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "category": 1.0
+     }
+    }
+   }
+  },
+  "C3": [
+   {
+    "label": "tfidf[char_wb,2-3,min_df=2,max_df=1.0]",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 3,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 1,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": null,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "n_features": 7467,
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.9136,
+      "recall": 0.3599,
+      "hit": 0.9979,
+      "ndcg": 0.9359,
+      "related": 0.9374,
+      "same_category": 0.9396,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7796,
+      "recall": 0.6091,
+      "hit": 1.0,
+      "ndcg": 0.8466,
+      "related": 0.8328,
+      "same_category": 0.8394,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.9021,
+      "recall": 0.3342,
+      "hit": 1.0,
+      "ndcg": 0.925,
+      "related": 0.9149,
+      "same_category": 0.9234,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7915,
+      "recall": 0.5857,
+      "hit": 1.0,
+      "ndcg": 0.849,
+      "related": 0.8255,
+      "same_category": 0.8426,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    }
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0]",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 1,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": null,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "n_features": 12433,
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.9077,
+      "recall": 0.3574,
+      "hit": 0.9979,
+      "ndcg": 0.9295,
+      "related": 0.9285,
+      "same_category": 0.9315,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7689,
+      "recall": 0.601,
+      "hit": 1.0,
+      "ndcg": 0.8365,
+      "related": 0.8162,
+      "same_category": 0.8251,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.8894,
+      "recall": 0.3299,
+      "hit": 1.0,
+      "ndcg": 0.9139,
+      "related": 0.9021,
+      "same_category": 0.9191,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7766,
+      "recall": 0.5747,
+      "hit": 1.0,
+      "ndcg": 0.8348,
+      "related": 0.8043,
+      "same_category": 0.8213,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    }
+   },
+   {
+    "label": "tfidf[char,2-4,min_df=2,max_df=1.0]",
+    "config": {
+     "analyzer": "char",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 1,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": null,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "n_features": 14118,
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.9055,
+      "recall": 0.3565,
+      "hit": 0.9979,
+      "ndcg": 0.9261,
+      "related": 0.926,
+      "same_category": 0.9285,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7598,
+      "recall": 0.5939,
+      "hit": 1.0,
+      "ndcg": 0.8285,
+      "related": 0.8074,
+      "same_category": 0.8162,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.8851,
+      "recall": 0.3279,
+      "hit": 1.0,
+      "ndcg": 0.9082,
+      "related": 0.8979,
+      "same_category": 0.9149,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7702,
+      "recall": 0.57,
+      "hit": 1.0,
+      "ndcg": 0.827,
+      "related": 0.7979,
+      "same_category": 0.8149,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    }
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=0.3]",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 0.3,
+     "sublinear_tf": true,
+     "name_repeat": 1,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": null,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "n_features": 12381,
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.9166,
+      "recall": 0.3609,
+      "hit": 0.9979,
+      "ndcg": 0.9362,
+      "related": 0.9353,
+      "same_category": 0.9391,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7766,
+      "recall": 0.6069,
+      "hit": 1.0,
+      "ndcg": 0.8434,
+      "related": 0.8247,
+      "same_category": 0.8321,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.8979,
+      "recall": 0.3332,
+      "hit": 1.0,
+      "ndcg": 0.9206,
+      "related": 0.9106,
+      "same_category": 0.9277,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7851,
+      "recall": 0.581,
+      "hit": 1.0,
+      "ndcg": 0.844,
+      "related": 0.8213,
+      "same_category": 0.8383,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    }
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": null,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "n_features": 12433,
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.9191,
+      "recall": 0.3618,
+      "hit": 1.0,
+      "ndcg": 0.9437,
+      "related": 0.9566,
+      "same_category": 0.9562,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.7994,
+      "recall": 0.6252,
+      "hit": 1.0,
+      "ndcg": 0.8663,
+      "related": 0.8704,
+      "same_category": 0.8781,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.0,
+      "precision": 0.9447,
+      "recall": 0.3524,
+      "hit": 1.0,
+      "ndcg": 0.9601,
+      "related": 0.966,
+      "same_category": 0.9702,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.0,
+      "precision": 0.8213,
+      "recall": 0.6095,
+      "hit": 1.0,
+      "ndcg": 0.8828,
+      "related": 0.8872,
+      "same_category": 0.8894,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    }
+   }
+  ],
+  "C4": [
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+kmeans5",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": 5,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.758,
+      "precision": 0.7187,
+      "recall": 0.2818,
+      "hit": 0.9319,
+      "ndcg": 0.7756,
+      "related": 0.774,
+      "same_category": 0.7872,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.758,
+      "precision": 0.5394,
+      "recall": 0.4183,
+      "hit": 0.9383,
+      "ndcg": 0.648,
+      "related": 0.6319,
+      "same_category": 0.65,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.7393,
+      "precision": 0.7617,
+      "recall": 0.2819,
+      "hit": 0.9149,
+      "ndcg": 0.8048,
+      "related": 0.8128,
+      "same_category": 0.8298,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.7393,
+      "precision": 0.6021,
+      "recall": 0.4426,
+      "hit": 0.9149,
+      "ndcg": 0.6942,
+      "related": 0.6872,
+      "same_category": 0.7043,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.0232,
+     "sizes": [
+      180,
+      107,
+      330,
+      102,
+      187
+     ],
+     "eligible_sizes": [
+      121,
+      78,
+      235,
+      72,
+      135
+     ],
+     "size_min": 102,
+     "size_max": 330,
+     "size_median": 180.0,
+     "type_purity": 0.0684
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": 0.1781
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+kmeans10",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": 10,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.8406,
+      "precision": 0.7085,
+      "recall": 0.2783,
+      "hit": 0.9128,
+      "ndcg": 0.7658,
+      "related": 0.7711,
+      "same_category": 0.7898,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.8406,
+      "precision": 0.5464,
+      "recall": 0.4273,
+      "hit": 0.9191,
+      "ndcg": 0.6471,
+      "related": 0.6296,
+      "same_category": 0.6551,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.8127,
+      "precision": 0.783,
+      "recall": 0.2891,
+      "hit": 0.8936,
+      "ndcg": 0.8106,
+      "related": 0.817,
+      "same_category": 0.8383,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.8127,
+      "precision": 0.6021,
+      "recall": 0.4433,
+      "hit": 0.8936,
+      "ndcg": 0.6886,
+      "related": 0.6702,
+      "same_category": 0.7,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.0408,
+     "sizes": [
+      113,
+      99,
+      273,
+      108,
+      99,
+      53,
+      25,
+      60,
+      32,
+      44
+     ],
+     "eligible_sizes": [
+      85,
+      67,
+      205,
+      73,
+      71,
+      31,
+      15,
+      42,
+      22,
+      30
+     ],
+     "size_min": 25,
+     "size_max": 273,
+     "size_median": 79.5,
+     "type_purity": 0.2009
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": 0.1885
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+kmeans20",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": 20,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.8494,
+      "precision": 0.8413,
+      "recall": 0.3329,
+      "hit": 0.9596,
+      "ndcg": 0.8766,
+      "related": 0.8834,
+      "same_category": 0.8881,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.8494,
+      "precision": 0.7323,
+      "recall": 0.5809,
+      "hit": 0.9596,
+      "ndcg": 0.8018,
+      "related": 0.8019,
+      "same_category": 0.81,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.8434,
+      "precision": 0.8511,
+      "recall": 0.3142,
+      "hit": 0.9149,
+      "ndcg": 0.8727,
+      "related": 0.8766,
+      "same_category": 0.8894,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.8434,
+      "precision": 0.7617,
+      "recall": 0.5637,
+      "hit": 0.9149,
+      "ndcg": 0.8111,
+      "related": 0.8043,
+      "same_category": 0.8149,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.084,
+     "sizes": [
+      22,
+      19,
+      39,
+      48,
+      64,
+      19,
+      18,
+      19,
+      19,
+      18,
+      20,
+      83,
+      19,
+      36,
+      52,
+      38,
+      314,
+      21,
+      19,
+      19
+     ],
+     "eligible_sizes": [
+      18,
+      13,
+      27,
+      34,
+      47,
+      12,
+      12,
+      12,
+      13,
+      12,
+      15,
+      63,
+      12,
+      29,
+      39,
+      21,
+      224,
+      15,
+      11,
+      12
+     ],
+     "size_min": 18,
+     "size_max": 314,
+     "size_median": 20.5,
+     "type_purity": 0.4205
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": 0.0711
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+kmeans30",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": null,
+     "n_clusters": 30,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.9451,
+      "precision": 0.9315,
+      "recall": 0.3673,
+      "hit": 0.9766,
+      "ndcg": 0.9479,
+      "related": 0.9613,
+      "same_category": 0.9583,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.9418,
+      "precision": 0.8696,
+      "recall": 0.6825,
+      "hit": 0.9787,
+      "ndcg": 0.9103,
+      "related": 0.9257,
+      "same_category": 0.9168,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "neighbor_cluster": 0.0213,
+       "none": 0.9787
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.9417,
+      "precision": 0.9404,
+      "recall": 0.3486,
+      "hit": 0.9574,
+      "ndcg": 0.9476,
+      "related": 0.9489,
+      "same_category": 0.9532,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.9417,
+      "precision": 0.8872,
+      "recall": 0.6572,
+      "hit": 0.9574,
+      "ndcg": 0.9161,
+      "related": 0.9213,
+      "same_category": 0.9149,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.1297,
+     "sizes": [
+      149,
+      37,
+      38,
+      18,
+      54,
+      45,
+      19,
+      26,
+      39,
+      19,
+      46,
+      26,
+      17,
+      38,
+      19,
+      39,
+      16,
+      19,
+      39,
+      18,
+      19,
+      18,
+      19,
+      20,
+      17,
+      17,
+      18,
+      19,
+      19,
+      19
+     ],
+     "eligible_sizes": [
+      107,
+      27,
+      28,
+      12,
+      39,
+      32,
+      11,
+      20,
+      27,
+      13,
+      34,
+      21,
+      11,
+      27,
+      12,
+      27,
+      13,
+      15,
+      22,
+      12,
+      12,
+      13,
+      12,
+      17,
+      10,
+      12,
+      13,
+      16,
+      10,
+      16
+     ],
+     "size_min": 16,
+     "size_max": 149,
+     "size_median": 19.0,
+     "type_purity": 0.6214
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": -0.0045
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans5",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": 100,
+     "n_clusters": 5,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.7478,
+      "precision": 0.823,
+      "recall": 0.3245,
+      "hit": 0.9553,
+      "ndcg": 0.8601,
+      "related": 0.8651,
+      "same_category": 0.8749,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.7478,
+      "precision": 0.6872,
+      "recall": 0.5391,
+      "hit": 0.9596,
+      "ndcg": 0.7685,
+      "related": 0.7657,
+      "same_category": 0.7821,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.7212,
+      "precision": 0.8213,
+      "recall": 0.3031,
+      "hit": 0.9149,
+      "ndcg": 0.845,
+      "related": 0.8553,
+      "same_category": 0.8638,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.7212,
+      "precision": 0.6872,
+      "recall": 0.5061,
+      "hit": 0.9149,
+      "ndcg": 0.7559,
+      "related": 0.7489,
+      "same_category": 0.7638,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.0539,
+     "sizes": [
+      320,
+      56,
+      103,
+      226,
+      201
+     ],
+     "eligible_sizes": [
+      237,
+      33,
+      76,
+      160,
+      135
+     ],
+     "size_min": 56,
+     "size_max": 320,
+     "size_median": 201.0,
+     "type_purity": 0.0894
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": 0.0885
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans10",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": 100,
+     "n_clusters": 10,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.8406,
+      "precision": 0.843,
+      "recall": 0.3325,
+      "hit": 0.9638,
+      "ndcg": 0.8788,
+      "related": 0.8864,
+      "same_category": 0.8894,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.8406,
+      "precision": 0.723,
+      "recall": 0.5675,
+      "hit": 0.9681,
+      "ndcg": 0.7979,
+      "related": 0.8011,
+      "same_category": 0.8109,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.8384,
+      "precision": 0.9064,
+      "recall": 0.3363,
+      "hit": 0.9787,
+      "ndcg": 0.9302,
+      "related": 0.9362,
+      "same_category": 0.9447,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.8384,
+      "precision": 0.783,
+      "recall": 0.5795,
+      "hit": 0.9787,
+      "ndcg": 0.8469,
+      "related": 0.8404,
+      "same_category": 0.8511,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.0985,
+     "sizes": [
+      41,
+      98,
+      35,
+      73,
+      105,
+      84,
+      137,
+      273,
+      41,
+      19
+     ],
+     "eligible_sizes": [
+      24,
+      71,
+      27,
+      54,
+      76,
+      62,
+      96,
+      189,
+      30,
+      12
+     ],
+     "size_min": 19,
+     "size_max": 273,
+     "size_median": 78.5,
+     "type_purity": 0.2119
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": 0.0687
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans20",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": 100,
+     "n_clusters": 20,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.9238,
+      "precision": 0.8936,
+      "recall": 0.3526,
+      "hit": 0.9574,
+      "ndcg": 0.9138,
+      "related": 0.9217,
+      "same_category": 0.9217,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.9238,
+      "precision": 0.8079,
+      "recall": 0.6345,
+      "hit": 0.9596,
+      "ndcg": 0.859,
+      "related": 0.8638,
+      "same_category": 0.8655,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.9228,
+      "precision": 0.9489,
+      "recall": 0.3527,
+      "hit": 0.9787,
+      "ndcg": 0.958,
+      "related": 0.9702,
+      "same_category": 0.9745,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.9228,
+      "precision": 0.8532,
+      "recall": 0.6329,
+      "hit": 0.9787,
+      "ndcg": 0.9,
+      "related": 0.9064,
+      "same_category": 0.9,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.1899,
+     "sizes": [
+      36,
+      19,
+      56,
+      33,
+      17,
+      54,
+      57,
+      52,
+      19,
+      172,
+      64,
+      37,
+      36,
+      38,
+      19,
+      20,
+      19,
+      61,
+      59,
+      38
+     ],
+     "eligible_sizes": [
+      31,
+      12,
+      33,
+      24,
+      11,
+      41,
+      35,
+      41,
+      14,
+      123,
+      46,
+      26,
+      26,
+      21,
+      13,
+      15,
+      14,
+      45,
+      41,
+      29
+     ],
+     "size_min": 17,
+     "size_max": 172,
+     "size_median": 37.5,
+     "type_purity": 0.4018
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": 0.0316
+   },
+   {
+    "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans30",
+    "config": {
+     "analyzer": "char_wb",
+     "ngram_min": 2,
+     "ngram_max": 4,
+     "min_df": 2,
+     "max_df": 1.0,
+     "sublinear_tf": true,
+     "name_repeat": 2,
+     "min_content_ngrams": 1,
+     "svd_components": 100,
+     "n_clusters": 30,
+     "kmeans_n_init": 10,
+     "max_neighbor_clusters": 3,
+     "seed": 42
+    },
+    "catalog_val": {
+     "@5": {
+      "reduction": 0.952,
+      "precision": 0.9579,
+      "recall": 0.3774,
+      "hit": 0.9915,
+      "ndcg": 0.9717,
+      "related": 0.9877,
+      "same_category": 0.9817,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.9507,
+      "precision": 0.9015,
+      "recall": 0.7081,
+      "hit": 0.9915,
+      "ndcg": 0.9417,
+      "related": 0.9698,
+      "same_category": 0.9587,
+      "n_queries": 470,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "neighbor_cluster": 0.0128,
+       "none": 0.9872
+      }
+     }
+    },
+    "new_val": {
+     "@5": {
+      "reduction": 0.9519,
+      "precision": 0.9787,
+      "recall": 0.3658,
+      "hit": 1.0,
+      "ndcg": 0.9855,
+      "related": 1.0,
+      "same_category": 1.0,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     },
+     "@10": {
+      "reduction": 0.9519,
+      "precision": 0.9426,
+      "recall": 0.7038,
+      "hit": 1.0,
+      "ndcg": 0.9671,
+      "related": 0.9915,
+      "same_category": 0.9851,
+      "n_queries": 47,
+      "n_skipped_no_relevant": 0,
+      "fallback_rate": {
+       "none": 1.0
+      }
+     }
+    },
+    "clusters": {
+     "silhouette_cosine": 0.3011,
+     "sizes": [
+      18,
+      20,
+      18,
+      38,
+      76,
+      57,
+      19,
+      17,
+      38,
+      38,
+      59,
+      22,
+      102,
+      37,
+      19,
+      19,
+      18,
+      19,
+      20,
+      19,
+      19,
+      19,
+      57,
+      20,
+      20,
+      19,
+      21,
+      19,
+      20,
+      19
+     ],
+     "eligible_sizes": [
+      13,
+      15,
+      12,
+      27,
+      55,
+      34,
+      15,
+      13,
+      29,
+      28,
+      44,
+      16,
+      72,
+      27,
+      11,
+      16,
+      12,
+      14,
+      12,
+      13,
+      10,
+      12,
+      44,
+      17,
+      13,
+      16,
+      12,
+      12,
+      15,
+      12
+     ],
+     "size_min": 17,
+     "size_max": 102,
+     "size_median": 20.0,
+     "type_purity": 0.6336
+    },
+    "shortage_rate@5": 0.0,
+    "relative_ndcg_drop@5": -0.0297
+   }
+  ]
+ },
+ "test": {
+  "C0": {
+   "label": "category_match(newest)",
+   "catalog_test": {
+    "@5": {
+     "reduction": 0.0,
+     "precision": 0.2023,
+     "recall": 0.0793,
+     "hit": 0.6628,
+     "ndcg": 0.3219,
+     "related": 0.5573,
+     "same_category": 1.0,
+     "n_queries": 436,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "category": 1.0
+     }
+    },
+    "@10": {
+     "reduction": 0.0,
+     "precision": 0.2055,
+     "recall": 0.1601,
+     "hit": 0.9289,
+     "ndcg": 0.3231,
+     "related": 0.5564,
+     "same_category": 1.0,
+     "n_queries": 436,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "category": 1.0
+     }
+    }
+   },
+   "new_test": {
+    "@5": {
+     "reduction": 0.0,
+     "precision": 0.2128,
+     "recall": 0.079,
+     "hit": 0.6809,
+     "ndcg": 0.3311,
+     "related": 0.566,
+     "same_category": 1.0,
+     "n_queries": 47,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "category": 1.0
+     }
+    },
+    "@10": {
+     "reduction": 0.0,
+     "precision": 0.2128,
+     "recall": 0.1571,
+     "hit": 0.9362,
+     "ndcg": 0.3305,
+     "related": 0.5638,
+     "same_category": 1.0,
+     "n_queries": 47,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "category": 1.0
+     }
+    }
+   },
+   "per_type_precision@5": {
+    "bed": 0.1778,
+    "bookshelf": 0.1778,
+    "camp_stove": 0.0,
+    "charger": 0.1778,
+    "controller": 0.5556,
+    "cookbook": 0.2,
+    "desk": 0.1778,
+    "detergent": 0.0,
+    "down_jacket": 0.58,
+    "dumbbell": 0.2,
+    "game_console": 0.1778,
+    "game_soft": 0.2,
+    "golf_club": 0.0,
+    "hair_dryer": 0.38,
+    "handbag": 0.0,
+    "headphones": 0.4,
+    "keyboard": 0.3778,
+    "laptop": 0.1778,
+    "leather_shoes": 0.2,
+    "manga": 0.5556,
+    "microwave": 0.18,
+    "monitor": 0.2,
+    "mouse": 0.0,
+    "novel": 0.2,
+    "office_chair": 0.3778,
+    "phone_case": 0.4,
+    "rice_cooker": 0.0,
+    "running_shoes": 0.5556,
+    "screen_protector": 0.18,
+    "sleeping_bag": 0.3556,
+    "smartphone": 0.2,
+    "sneakers": 0.2,
+    "snowboard": 0.5556,
+    "snowboard_binding": 0.0,
+    "snowboard_boots": 0.0,
+    "sofa": 0.0,
+    "storage_box": 0.2,
+    "tablet": 0.2,
+    "tennis_racket": 0.0,
+    "tent": 0.0,
+    "textbook": 0.0,
+    "tissue": 0.0,
+    "toothbrush": 0.4,
+    "towel": 0.3778,
+    "tshirt": 0.0,
+    "vacuum": 0.0,
+    "yoga_mat": 0.2
+   }
+  },
+  "C3": {
+   "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]",
+   "catalog_test": {
+    "@5": {
+     "reduction": 0.0,
+     "precision": 0.905,
+     "recall": 0.3561,
+     "hit": 0.9908,
+     "ndcg": 0.935,
+     "related": 0.9518,
+     "same_category": 0.955,
+     "n_queries": 436,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "none": 1.0
+     }
+    },
+    "@10": {
+     "reduction": 0.0,
+     "precision": 0.7913,
+     "recall": 0.6196,
+     "hit": 1.0,
+     "ndcg": 0.8606,
+     "related": 0.8695,
+     "same_category": 0.8807,
+     "n_queries": 436,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "none": 1.0
+     }
+    }
+   },
+   "new_test": {
+    "@5": {
+     "reduction": 0.0,
+     "precision": 0.9447,
+     "recall": 0.3535,
+     "hit": 1.0,
+     "ndcg": 0.9674,
+     "related": 0.9787,
+     "same_category": 0.9872,
+     "n_queries": 47,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "none": 1.0
+     }
+    },
+    "@10": {
+     "reduction": 0.0,
+     "precision": 0.8447,
+     "recall": 0.6309,
+     "hit": 1.0,
+     "ndcg": 0.903,
+     "related": 0.9106,
+     "same_category": 0.9234,
+     "n_queries": 47,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "none": 1.0
+     }
+    }
+   },
+   "per_type_precision@5": {
+    "bed": 1.0,
+    "bookshelf": 0.8,
+    "camp_stove": 0.9111,
+    "charger": 1.0,
+    "controller": 0.7333,
+    "cookbook": 0.8889,
+    "desk": 0.9556,
+    "detergent": 1.0,
+    "down_jacket": 1.0,
+    "dumbbell": 1.0,
+    "game_console": 0.7556,
+    "game_soft": 0.9111,
+    "golf_club": 0.8667,
+    "hair_dryer": 0.96,
+    "handbag": 1.0,
+    "headphones": 0.94,
+    "keyboard": 0.8444,
+    "laptop": 0.9333,
+    "leather_shoes": 0.96,
+    "manga": 1.0,
+    "microwave": 0.76,
+    "monitor": 0.8667,
+    "mouse": 0.8889,
+    "novel": 0.8222,
+    "office_chair": 0.8667,
+    "phone_case": 0.8,
+    "rice_cooker": 0.86,
+    "running_shoes": 0.9778,
+    "screen_protector": 0.88,
+    "sleeping_bag": 0.8889,
+    "smartphone": 0.78,
+    "sneakers": 0.74,
+    "snowboard": 0.8222,
+    "snowboard_binding": 0.9333,
+    "snowboard_boots": 0.9778,
+    "sofa": 0.9778,
+    "storage_box": 0.7111,
+    "tablet": 0.9333,
+    "tennis_racket": 0.9556,
+    "tent": 0.9111,
+    "textbook": 0.9778,
+    "tissue": 1.0,
+    "toothbrush": 1.0,
+    "towel": 0.9556,
+    "tshirt": 0.98,
+    "vacuum": 0.98,
+    "yoga_mat": 0.8444
+   }
+  },
+  "C4": {
+   "label": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans30",
+   "catalog_test": {
+    "@5": {
+     "reduction": 0.9531,
+     "precision": 0.9509,
+     "recall": 0.3746,
+     "hit": 0.9862,
+     "ndcg": 0.9679,
+     "related": 0.9917,
+     "same_category": 0.9858,
+     "n_queries": 436,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "none": 1.0
+     }
+    },
+    "@10": {
+     "reduction": 0.9521,
+     "precision": 0.8979,
+     "recall": 0.7052,
+     "hit": 0.9908,
+     "ndcg": 0.9409,
+     "related": 0.9787,
+     "same_category": 0.9672,
+     "n_queries": 436,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "neighbor_cluster": 0.0092,
+      "none": 0.9908
+     }
+    }
+   },
+   "new_test": {
+    "@5": {
+     "reduction": 0.9519,
+     "precision": 0.9745,
+     "recall": 0.3645,
+     "hit": 1.0,
+     "ndcg": 0.9873,
+     "related": 1.0,
+     "same_category": 1.0,
+     "n_queries": 47,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "none": 1.0
+     }
+    },
+    "@10": {
+     "reduction": 0.9519,
+     "precision": 0.9362,
+     "recall": 0.7004,
+     "hit": 1.0,
+     "ndcg": 0.9662,
+     "related": 0.9894,
+     "same_category": 0.9851,
+     "n_queries": 47,
+     "n_skipped_no_relevant": 0,
+     "fallback_rate": {
+      "none": 1.0
+     }
+    }
+   },
+   "per_type_precision@5": {
+    "bed": 1.0,
+    "bookshelf": 0.8889,
+    "camp_stove": 0.8889,
+    "charger": 1.0,
+    "controller": 0.8444,
+    "cookbook": 0.9111,
+    "desk": 1.0,
+    "detergent": 1.0,
+    "down_jacket": 1.0,
+    "dumbbell": 1.0,
+    "game_console": 0.7778,
+    "game_soft": 0.9778,
+    "golf_club": 1.0,
+    "hair_dryer": 1.0,
+    "handbag": 1.0,
+    "headphones": 1.0,
+    "keyboard": 0.8889,
+    "laptop": 0.9778,
+    "leather_shoes": 0.96,
+    "manga": 1.0,
+    "microwave": 0.88,
+    "monitor": 0.9556,
+    "mouse": 0.9556,
+    "novel": 0.8667,
+    "office_chair": 0.9778,
+    "phone_case": 0.92,
+    "rice_cooker": 0.92,
+    "running_shoes": 0.9778,
+    "screen_protector": 1.0,
+    "sleeping_bag": 1.0,
+    "smartphone": 0.72,
+    "sneakers": 0.76,
+    "snowboard": 0.8444,
+    "snowboard_binding": 0.9333,
+    "snowboard_boots": 0.9778,
+    "sofa": 1.0,
+    "storage_box": 0.9778,
+    "tablet": 0.9333,
+    "tennis_racket": 1.0,
+    "tent": 1.0,
+    "textbook": 1.0,
+    "tissue": 1.0,
+    "toothbrush": 1.0,
+    "towel": 1.0,
+    "tshirt": 1.0,
+    "vacuum": 1.0,
+    "yoga_mat": 1.0
+   }
+  },
+  "paired_bootstrap_ndcg@5": {
+   "C3_minus_C0": {
+    "mean_diff": 0.6131,
+    "ci95": [
+     0.5885,
+     0.6387
+    ],
+    "n_boot": 2000
+   },
+   "C4_minus_C3": {
+    "mean_diff": 0.033,
+    "ci95": [
+     0.0235,
+     0.0435
+    ],
+    "n_boot": 2000
+   }
+  }
+ },
+ "selection": {
+  "rule": "catalog_val NDCG@5 で最良の C3・C4 を選ぶ。C4 は C3 比の相対低下 ≤5% かつクラスタ内候補不足率 ≤20% のときのみ採用候補",
+  "best_c3": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]",
+  "best_c4": "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans30",
+  "best_c4_meets_criteria": true,
+  "c4_meeting_criteria": [
+   "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+kmeans30",
+   "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans20",
+   "tfidf[char_wb,2-4,min_df=2,max_df=1.0,name×2]+svd100+kmeans30"
+  ]
+ },
+ "performance": {
+  "environment": {
+   "python": "3.12.16",
+   "sklearn": "1.10.0",
+   "machine": "arm64",
+   "system": "Darwin"
+  },
+  "N=641:C0": {
+   "latency_ms@10": {
+    "p50": 0.0102,
+    "p95": 0.0111,
+    "mean": 0.0103,
+    "n": 1308
+   },
+   "sizes_bytes": null
+  },
+  "N=641:C3": {
+   "latency_ms@10": {
+    "p50": 0.8681,
+    "p95": 1.2236,
+    "mean": 1.0421,
+    "n": 1308
+   },
+   "sizes_bytes": {
+    "vectorizer": 95861,
+    "candidate_vectors": 535072,
+    "metadata": 12663,
+    "total": 643596
+   }
+  },
+  "N=641:C4": {
+   "latency_ms@10": {
+    "p50": 1.0208,
+    "p95": 1.1136,
+    "mean": 1.0275,
+    "n": 1308
+   },
+   "sizes_bytes": {
+    "vectorizer": 95861,
+    "candidate_vectors": 535072,
+    "metadata": 13770,
+    "svd": 2308705,
+    "kmeans": 13336,
+    "total": 2966744
+   }
+  },
+  "N=6933:C3": {
+   "latency_ms@10": {
+    "p50": 5.9485,
+    "p95": 10.1909,
+    "mean": 6.7698,
+    "n": 900
+   },
+   "mean_scored_candidates": 6932.3233,
+   "sizes_bytes": {
+    "vectorizer": 167267,
+    "candidate_vectors": 6364128,
+    "metadata": 122241,
+    "total": 6653636
+   },
+   "n_features": 20687
+  },
+  "N=6933:C4": {
+   "latency_ms@10": {
+    "p50": 1.4238,
+    "p95": 1.7143,
+    "mean": 1.4527,
+    "n": 900
+   },
+   "mean_scored_candidates": 328.81,
+   "sizes_bytes": {
+    "vectorizer": 167267,
+    "candidate_vectors": 6364128,
+    "metadata": 132588,
+    "svd": 4345783,
+    "kmeans": 23492,
+    "total": 11033258
+   },
+   "n_features": 20687
+  }
+ },
+ "qualitative": {
+  "C3": [
+   {
+    "case": "スノーボード",
+    "query": "BURTON スノーボード 板 154cm / 2シーズン使用。ワックス済み。",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "ｂｕｒｔｏｎ ロッカー スノーボード 板",
+      "type": "snowboard",
+      "score": 0.561
+     },
+     {
+      "name": "サロモン 152cm スノーボード 板",
+      "type": "snowboard",
+      "score": 0.442
+     },
+     {
+      "name": "SALOMON キャンバー スノーボード 板",
+      "type": "snowboard",
+      "score": 0.388
+     },
+     {
+      "name": "スノーボードブーツ BOA burton",
+      "type": "snowboard_boots",
+      "score": 0.387
+     },
+     {
+      "name": "BURTONStepOnスノーボードビンディングMサイズ",
+      "type": "snowboard_binding",
+      "score": 0.386
+     }
+    ]
+   },
+   {
+    "case": "iPhone",
+    "query": "iPhone 13 128GB SIMフリー / 画面割れなし。バッテリー85%。",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "SIMフリー",
+      "type": "smartphone",
+      "score": 0.458
+     },
+     {
+      "name": "【美品】エクスペリア5 IV SIMフリー",
+      "type": "smartphone",
+      "score": 0.343
+     },
+     {
+      "name": "iphone13",
+      "type": "smartphone",
+      "score": 0.33
+     },
+     {
+      "name": "クリア カバー iPhone 13",
+      "type": "phone_case",
+      "score": 0.318
+     },
+     {
+      "name": "MagSafe対応 手帳型ケース iPhone 13",
+      "type": "phone_case",
+      "score": 0.252
+     }
+    ]
+   },
+   {
+    "case": "表記揺れ（カタカナ）",
+    "query": "アイフォン 13 本体 ブラック / 初期化済みです。",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "クリア カバー アイフォン",
+      "type": "phone_case",
+      "score": 0.371
+     },
+     {
+      "name": "アイフォン 対応 手帳型ケース 手帳型",
+      "type": "phone_case",
+      "score": 0.337
+     },
+     {
+      "name": "アイフォン13　64GB　スマホ",
+      "type": "smartphone",
+      "score": 0.311
+     },
+     {
+      "name": "アイフォン用 カバー",
+      "type": "phone_case",
+      "score": 0.304
+     },
+     {
+      "name": "スマホ アクオスセンス7 ブラック 本体",
+      "type": "smartphone",
+      "score": 0.223
+     }
+    ]
+   },
+   {
+    "case": "表記揺れ（全角）",
+    "query": "ｉＰｈｏｎｅ１３　手帳型ケース",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "MagSafe対応 手帳型ケース iPhone 13",
+      "type": "phone_case",
+      "score": 0.562
+     },
+     {
+      "name": "クリア 手帳型ケース iPhone 13",
+      "type": "phone_case",
+      "score": 0.554
+     },
+     {
+      "name": "iPhone SE 第3世代 対応 手帳型ケース 耐衝撃",
+      "type": "phone_case",
+      "score": 0.458
+     },
+     {
+      "name": "アイフォン 対応 手帳型ケース 手帳型",
+      "type": "phone_case",
+      "score": 0.4
+     },
+     {
+      "name": "手帳型 スマホケース ｉＰｈｏｎｅ １４ Ｐｒｏ",
+      "type": "phone_case",
+      "score": 0.376
+     }
+    ]
+   },
+   {
+    "case": "アクセサリー",
+    "query": "スノボ ビンディング M/L / 板は付属しません。",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "スノーボード ビンディング Cartel M/L",
+      "type": "snowboard_binding",
+      "score": 0.502
+     },
+     {
+      "name": "スノボバインディングサロモンM/L",
+      "type": "snowboard_binding",
+      "score": 0.456
+     },
+     {
+      "name": "SALOMON Hologram ビンディング M/L",
+      "type": "snowboard_binding",
+      "score": 0.413
+     },
+     {
+      "name": "スノボ バインディング フラックス S/M",
+      "type": "snowboard_binding",
+      "score": 0.395
+     },
+     {
+      "name": "FLUX XF ビンディング Lサイズ",
+      "type": "snowboard_binding",
+      "score": 0.347
+     }
+    ]
+   },
+   {
+    "case": "ゲーム本体",
+    "query": "ニンテンドースイッチ 本体 有機EL / 箱付き。",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "ニンテンドースイッチ 本体 ホワイト",
+      "type": "game_console",
+      "score": 0.614
+     },
+     {
+      "name": "ニンテンドースイッチ　本体　本体",
+      "type": "game_console",
+      "score": 0.577
+     },
+     {
+      "name": "ニンテンドースイッチ 本体 本体",
+      "type": "game_console",
+      "score": 0.575
+     },
+     {
+      "name": "ニンテンドー スイッチ 本体 箱付き",
+      "type": "game_console",
+      "score": 0.444
+     },
+     {
+      "name": "任天堂 スイッチ 本体 箱付き",
+      "type": "game_console",
+      "score": 0.277
+     }
+    ]
+   },
+   {
+    "case": "ゲーム周辺機器",
+    "query": "PS5 デュアルセンス コントローラー / ドリフトなし。",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "デュアルセンス コントローラー ネオン",
+      "type": "controller",
+      "score": 0.631
+     },
+     {
+      "name": "デュアルセンス 純正 コントローラ",
+      "type": "controller",
+      "score": 0.595
+     },
+     {
+      "name": "ソニー デュアルセンス 純正",
+      "type": "controller",
+      "score": 0.487
+     },
+     {
+      "name": "Joy-Con 純正 コントローラー",
+      "type": "controller",
+      "score": 0.269
+     },
+     {
+      "name": "ＰＳ４ ＤＵＡＬＳＨＯＣＫ ４ ホワイト コントローラ",
+      "type": "controller",
+      "score": 0.214
+     }
+    ]
+   },
+   {
+    "case": "PC",
+    "query": "マックブックエア M2 8GB / 充電器付き。",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "apple　マックブックエア　8GB/256GB　ラップトップ",
+      "type": "laptop",
+      "score": 0.448
+     },
+     {
+      "name": "マックブックエア Ｗｉｎｄｏｗｓ１１",
+      "type": "laptop",
+      "score": 0.375
+     },
+     {
+      "name": "アップル macbook air m2 8GB/256GB ノートPC",
+      "type": "laptop",
+      "score": 0.207
+     },
+     {
+      "name": "apple macbook air m2 16GB/512GB ラップトップ",
+      "type": "laptop",
+      "score": 0.157
+     },
+     {
+      "name": "Google ピクセル8a 128GB",
+      "type": "smartphone",
+      "score": 0.086
+     }
+    ]
+   },
+   {
+    "case": "家電",
+    "query": "ダイソン コードレス掃除機 V10",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "ダイソン コードレス掃除機 サイクロン式",
+      "type": "vacuum",
+      "score": 0.588
+     },
+     {
+      "name": "パワーコードレス コードレス コードレス掃除機",
+      "type": "vacuum",
+      "score": 0.487
+     },
+     {
+      "name": "ダイソンコードレス掃除機紙パック式",
+      "type": "vacuum",
+      "score": 0.486
+     },
+     {
+      "name": "DYSON コードレス掃除機 充電式",
+      "type": "vacuum",
+      "score": 0.415
+     },
+     {
+      "name": "ダイソン ドライヤー マイナスイオン",
+      "type": "hair_dryer",
+      "score": 0.266
+     }
+    ]
+   },
+   {
+    "case": "家具",
+    "query": "在宅ワーク用 昇降デスク 幅120cm",
+    "fallback": "none",
+    "cluster": null,
+    "results": [
+     {
+      "name": "昇降デスク 幅120cm",
+      "type": "desk",
+      "score": 0.643
+     },
+     {
+      "name": "昇降デスクホワイト",
+      "type": "desk",
+      "score": 0.398
+     },
+     {
+      "name": "昇降デスク ホワイト",
+      "type": "desk",
+      "score": 0.354
+     },
+     {
+      "name": "LAGKAPTEN 幅120cm",
+      "type": "desk",
+      "score": 0.344
+     },
+     {
+      "name": "ワークデスク 幅100cm",
+      "type": "desk",
+      "score": 0.331
+     }
+    ]
+   },
+   {
+    "case": "空入力",
+    "query": "",
+    "fallback": "category",
+    "cluster": null,
+    "results": [
+     {
+      "name": "フェイスタオル バスタオル 新品",
+      "type": "towel",
+      "score": 0.0
+     },
+     {
+      "name": "LION クリニカ オーラルケア やわらかめ",
+      "type": "toothbrush",
+      "score": 0.0
+     },
+     {
+      "name": "歯磨き粉 歯磨き粉 ふつう",
+      "type": "toothbrush",
+      "score": 0.0
+     },
+     {
+      "name": "タオル ２枚セット ＵＮＩＱＬＯ",
+      "type": "towel",
+      "score": 0.0
+     },
+     {
+      "name": "アイリスオーヤマ　チェスト　引き出し式",
+      "type": "storage_box",
+      "score": 0.0
+     }
+    ]
+   },
+   {
+    "case": "未知語のみ",
+    "query": "ｑｚｘｗ",
+    "fallback": "category",
+    "cluster": null,
+    "results": [
+     {
+      "name": "銀河少年団 既刊全巻 マンガ",
+      "type": "manga",
+      "score": 0.0
+     },
+     {
+      "name": "実用書 毎日のおかず200品 ムック",
+      "type": "cookbook",
+      "score": 0.0
+     },
+     {
+      "name": "漫画 銀河少年団 1〜20巻",
+      "type": "manga",
+      "score": 0.0
+     },
+     {
+      "name": "深海探偵団1〜10巻コミック",
+      "type": "manga",
+      "score": 0.0
+     },
+     {
+      "name": "夜明けの図書室 単行本 帯付き",
+      "type": "novel",
+      "score": 0.0
+     }
+    ]
+   }
+  ],
+  "C4": [
+   {
+    "case": "スノーボード",
+    "query": "BURTON スノーボード 板 154cm / 2シーズン使用。ワックス済み。",
+    "fallback": "none",
+    "cluster": 5,
+    "results": [
+     {
+      "name": "ｂｕｒｔｏｎ ロッカー スノーボード 板",
+      "type": "snowboard",
+      "score": 0.561
+     },
+     {
+      "name": "サロモン 152cm スノーボード 板",
+      "type": "snowboard",
+      "score": 0.442
+     },
+     {
+      "name": "SALOMON キャンバー スノーボード 板",
+      "type": "snowboard",
+      "score": 0.388
+     },
+     {
+      "name": "スノーボードブーツ BOA burton",
+      "type": "snowboard_boots",
+      "score": 0.387
+     },
+     {
+      "name": "BURTONStepOnスノーボードビンディングMサイズ",
+      "type": "snowboard_binding",
+      "score": 0.386
+     }
+    ]
+   },
+   {
+    "case": "iPhone",
+    "query": "iPhone 13 128GB SIMフリー / 画面割れなし。バッテリー85%。",
+    "fallback": "none",
+    "cluster": 4,
+    "results": [
+     {
+      "name": "【美品】エクスペリア5 IV SIMフリー",
+      "type": "smartphone",
+      "score": 0.343
+     },
+     {
+      "name": "iphone13",
+      "type": "smartphone",
+      "score": 0.33
+     },
+     {
+      "name": "クリア カバー iPhone 13",
+      "type": "phone_case",
+      "score": 0.318
+     },
+     {
+      "name": "MagSafe対応 手帳型ケース iPhone 13",
+      "type": "phone_case",
+      "score": 0.252
+     },
+     {
+      "name": "クリア 手帳型ケース iPhone 13",
+      "type": "phone_case",
+      "score": 0.249
+     }
+    ]
+   },
+   {
+    "case": "表記揺れ（カタカナ）",
+    "query": "アイフォン 13 本体 ブラック / 初期化済みです。",
+    "fallback": "none",
+    "cluster": 4,
+    "results": [
+     {
+      "name": "クリア カバー アイフォン",
+      "type": "phone_case",
+      "score": 0.371
+     },
+     {
+      "name": "アイフォン 対応 手帳型ケース 手帳型",
+      "type": "phone_case",
+      "score": 0.337
+     },
+     {
+      "name": "アイフォン13　64GB　スマホ",
+      "type": "smartphone",
+      "score": 0.311
+     },
+     {
+      "name": "アイフォン用 カバー",
+      "type": "phone_case",
+      "score": 0.304
+     },
+     {
+      "name": "スマホ アクオスセンス7 ブラック 本体",
+      "type": "smartphone",
+      "score": 0.223
+     }
+    ]
+   },
+   {
+    "case": "表記揺れ（全角）",
+    "query": "ｉＰｈｏｎｅ１３　手帳型ケース",
+    "fallback": "none",
+    "cluster": 4,
+    "results": [
+     {
+      "name": "MagSafe対応 手帳型ケース iPhone 13",
+      "type": "phone_case",
+      "score": 0.562
+     },
+     {
+      "name": "クリア 手帳型ケース iPhone 13",
+      "type": "phone_case",
+      "score": 0.554
+     },
+     {
+      "name": "iPhone SE 第3世代 対応 手帳型ケース 耐衝撃",
+      "type": "phone_case",
+      "score": 0.458
+     },
+     {
+      "name": "アイフォン 対応 手帳型ケース 手帳型",
+      "type": "phone_case",
+      "score": 0.4
+     },
+     {
+      "name": "手帳型 スマホケース ｉＰｈｏｎｅ １４ Ｐｒｏ",
+      "type": "phone_case",
+      "score": 0.376
+     }
+    ]
+   },
+   {
+    "case": "アクセサリー",
+    "query": "スノボ ビンディング M/L / 板は付属しません。",
+    "fallback": "none",
+    "cluster": 5,
+    "results": [
+     {
+      "name": "スノーボード ビンディング Cartel M/L",
+      "type": "snowboard_binding",
+      "score": 0.502
+     },
+     {
+      "name": "スノボバインディングサロモンM/L",
+      "type": "snowboard_binding",
+      "score": 0.456
+     },
+     {
+      "name": "SALOMON Hologram ビンディング M/L",
+      "type": "snowboard_binding",
+      "score": 0.413
+     },
+     {
+      "name": "スノボ バインディング フラックス S/M",
+      "type": "snowboard_binding",
+      "score": 0.395
+     },
+     {
+      "name": "FLUX XF ビンディング Lサイズ",
+      "type": "snowboard_binding",
+      "score": 0.347
+     }
+    ]
+   },
+   {
+    "case": "ゲーム本体",
+    "query": "ニンテンドースイッチ 本体 有機EL / 箱付き。",
+    "fallback": "none",
+    "cluster": 22,
+    "results": [
+     {
+      "name": "ニンテンドースイッチ 本体 ホワイト",
+      "type": "game_console",
+      "score": 0.614
+     },
+     {
+      "name": "ニンテンドースイッチ　本体　本体",
+      "type": "game_console",
+      "score": 0.577
+     },
+     {
+      "name": "ニンテンドースイッチ 本体 本体",
+      "type": "game_console",
+      "score": 0.575
+     },
+     {
+      "name": "ニンテンドー スイッチ 本体 箱付き",
+      "type": "game_console",
+      "score": 0.444
+     },
+     {
+      "name": "任天堂 スイッチ 本体 箱付き",
+      "type": "game_console",
+      "score": 0.277
+     }
+    ]
+   },
+   {
+    "case": "ゲーム周辺機器",
+    "query": "PS5 デュアルセンス コントローラー / ドリフトなし。",
+    "fallback": "none",
+    "cluster": 22,
+    "results": [
+     {
+      "name": "デュアルセンス コントローラー ネオン",
+      "type": "controller",
+      "score": 0.631
+     },
+     {
+      "name": "デュアルセンス 純正 コントローラ",
+      "type": "controller",
+      "score": 0.595
+     },
+     {
+      "name": "ソニー デュアルセンス 純正",
+      "type": "controller",
+      "score": 0.487
+     },
+     {
+      "name": "Joy-Con 純正 コントローラー",
+      "type": "controller",
+      "score": 0.269
+     },
+     {
+      "name": "ＰＳ４ ＤＵＡＬＳＨＯＣＫ ４ ホワイト コントローラ",
+      "type": "controller",
+      "score": 0.214
+     }
+    ]
+   },
+   {
+    "case": "PC",
+    "query": "マックブックエア M2 8GB / 充電器付き。",
+    "fallback": "none",
+    "cluster": 12,
+    "results": [
+     {
+      "name": "apple　マックブックエア　8GB/256GB　ラップトップ",
+      "type": "laptop",
+      "score": 0.448
+     },
+     {
+      "name": "マックブックエア Ｗｉｎｄｏｗｓ１１",
+      "type": "laptop",
+      "score": 0.375
+     },
+     {
+      "name": "アップル macbook air m2 8GB/256GB ノートPC",
+      "type": "laptop",
+      "score": 0.207
+     },
+     {
+      "name": "apple macbook air m2 16GB/512GB ラップトップ",
+      "type": "laptop",
+      "score": 0.157
+     },
+     {
+      "name": "パソコンデルInspiron148GB/256GB",
+      "type": "laptop",
+      "score": 0.077
+     }
+    ]
+   },
+   {
+    "case": "家電",
+    "query": "ダイソン コードレス掃除機 V10",
+    "fallback": "none",
+    "cluster": 18,
+    "results": [
+     {
+      "name": "ダイソン コードレス掃除機 サイクロン式",
+      "type": "vacuum",
+      "score": 0.588
+     },
+     {
+      "name": "パワーコードレス コードレス コードレス掃除機",
+      "type": "vacuum",
+      "score": 0.487
+     },
+     {
+      "name": "ダイソンコードレス掃除機紙パック式",
+      "type": "vacuum",
+      "score": 0.486
+     },
+     {
+      "name": "DYSON コードレス掃除機 充電式",
+      "type": "vacuum",
+      "score": 0.415
+     },
+     {
+      "name": "パナソニック パワーコードレス 掃除機",
+      "type": "vacuum",
+      "score": 0.229
+     }
+    ]
+   },
+   {
+    "case": "家具",
+    "query": "在宅ワーク用 昇降デスク 幅120cm",
+    "fallback": "none",
+    "cluster": 3,
+    "results": [
+     {
+      "name": "昇降デスク 幅120cm",
+      "type": "desk",
+      "score": 0.643
+     },
+     {
+      "name": "昇降デスクホワイト",
+      "type": "desk",
+      "score": 0.398
+     },
+     {
+      "name": "昇降デスク ホワイト",
+      "type": "desk",
+      "score": 0.354
+     },
+     {
+      "name": "LAGKAPTEN 幅120cm",
+      "type": "desk",
+      "score": 0.344
+     },
+     {
+      "name": "ワークデスク 幅100cm",
+      "type": "desk",
+      "score": 0.331
+     }
+    ]
+   },
+   {
+    "case": "空入力",
+    "query": "",
+    "fallback": "category",
+    "cluster": null,
+    "results": [
+     {
+      "name": "フェイスタオル バスタオル 新品",
+      "type": "towel",
+      "score": 0.0
+     },
+     {
+      "name": "LION クリニカ オーラルケア やわらかめ",
+      "type": "toothbrush",
+      "score": 0.0
+     },
+     {
+      "name": "歯磨き粉 歯磨き粉 ふつう",
+      "type": "toothbrush",
+      "score": 0.0
+     },
+     {
+      "name": "タオル ２枚セット ＵＮＩＱＬＯ",
+      "type": "towel",
+      "score": 0.0
+     },
+     {
+      "name": "アイリスオーヤマ　チェスト　引き出し式",
+      "type": "storage_box",
+      "score": 0.0
+     }
+    ]
+   },
+   {
+    "case": "未知語のみ",
+    "query": "ｑｚｘｗ",
+    "fallback": "category",
+    "cluster": null,
+    "results": [
+     {
+      "name": "銀河少年団 既刊全巻 マンガ",
+      "type": "manga",
+      "score": 0.0
+     },
+     {
+      "name": "実用書 毎日のおかず200品 ムック",
+      "type": "cookbook",
+      "score": 0.0
+     },
+     {
+      "name": "漫画 銀河少年団 1〜20巻",
+      "type": "manga",
+      "score": 0.0
+     },
+     {
+      "name": "深海探偵団1〜10巻コミック",
+      "type": "manga",
+      "score": 0.0
+     },
+     {
+      "name": "夜明けの図書室 単行本 帯付き",
+      "type": "novel",
+      "score": 0.0
+     }
+    ]
+   }
+  ]
+ },
+ "failures_test": {
+  "C3": [
+   {
+    "query": "ニンテンドー Switch ジョイコン 純正",
+    "desc_len": 54,
+    "type": "controller",
+    "hits": 0,
+    "results": [
+     "Switch ソフト パズルの森 [game_soft]",
+     "SWITCH LITE ゲーム機 ホワイト [game_console]",
+     "ニンテンドースイッチ 本体 本体 [game_console]",
+     "Nintendo Switch 有機ELモデル 本体 ホワイト [game_console]",
+     "Nintendo Switch ソフト パズルの森 [game_soft]"
+    ]
+   },
+   {
+    "query": "Panasonic レンジ",
+    "desc_len": 39,
+    "type": "microwave",
+    "hits": 0,
+    "results": [
+     "PANASONIC おどり炊き IH炊飯器 IH [rice_cooker]",
+     "Panasonic 一升炊き IH炊飯器 [rice_cooker]",
+     "Ｐａｎａｓｏｎｉｃ おどり炊き 炊飯器 ＩＨ [rice_cooker]",
+     "Panasonic MC-SB53K 掃除機 [vacuum]",
+     "Panasonicヘアドライヤー大風量 [hair_dryer]"
+    ]
+   },
+   {
+    "query": "NITORI カラーボックス ラック 3段",
+    "desc_len": 0,
+    "type": "bookshelf",
+    "hits": 0,
+    "results": [
+     "NITORI Nインボックス 引き出し式 [storage_box]",
+     "NITORI Nポケット カウチ 2人掛け [sofa]",
+     "衣装ケース 3段 [storage_box]",
+     "ベッド ダブル NITORI [bed]",
+     "NITORI パソコンデスク 机 ホワイト [desk]"
+    ]
+   },
+   {
+    "query": "椅子　メッシュ　NITORI",
+    "desc_len": 61,
+    "type": "office_chair",
+    "hits": 1,
+    "results": [
+     "アーロンチェア メッシュ [office_chair]",
+     "NITORI Nポケット カウチ 2人掛け [sofa]",
+     "NITORI カラーボックス ラック 3段 [bookshelf]",
+     "NITORI Nインボックス 引き出し式 [storage_box]",
+     "ベッド ダブル NITORI [bed]"
+    ]
+   },
+   {
+    "query": "文庫本七月の約束",
+    "desc_len": 58,
+    "type": "novel",
+    "hits": 1,
+    "results": [
+     "文庫本七月の約束 [novel]",
+     "パソコンデスク [desk]",
+     "教科書 [textbook]",
+     "ストレッチマット 厚手 [yoga_mat]",
+     "ＴＯＥＩＣ 公式問題集 書き込みなし [textbook]"
+    ]
+   },
+   {
+    "query": "ELECOM Pixel 8a用 スマホケース",
+    "desc_len": 40,
+    "type": "phone_case",
+    "hits": 0,
+    "results": [
+     "Pixel　8a用　液晶保護フィルム [screen_protector]",
+     "液晶保護フィルム 強化ガラス Pixel 8a対応 [screen_protector]",
+     "ゲーミングマウス 無線 ELECOM [mouse]",
+     "Ｓｐｉｇｅｎ Ｐｉｘｅｌ ７用 保護フィルム [screen_protector]",
+     "グーグル Pixel 8a 64GB [smartphone]"
+    ]
+   }
+  ],
+  "C4": [
+   {
+    "query": "ニンテンドー Switch ジョイコン 純正",
+    "desc_len": 54,
+    "type": "controller",
+    "hits": 0,
+    "results": [
+     "Switch ソフト パズルの森 [game_soft]",
+     "SWITCH LITE ゲーム機 ホワイト [game_console]",
+     "ニンテンドースイッチ 本体 本体 [game_console]",
+     "Nintendo Switch 有機ELモデル 本体 ホワイト [game_console]",
+     "Nintendo Switch ソフト パズルの森 [game_soft]"
+    ]
+   },
+   {
+    "query": "Panasonic レンジ",
+    "desc_len": 39,
+    "type": "microwave",
+    "hits": 0,
+    "results": [
+     "PANASONIC おどり炊き IH炊飯器 IH [rice_cooker]",
+     "Panasonic 一升炊き IH炊飯器 [rice_cooker]",
+     "Ｐａｎａｓｏｎｉｃ おどり炊き 炊飯器 ＩＨ [rice_cooker]",
+     "象印　極め炊き　IH炊飯器　5.5合 [rice_cooker]",
+     "IH炊飯器 IH ZOJIRUSHI [rice_cooker]"
+    ]
+   },
+   {
+    "query": "NITORI カラーボックス ラック 3段",
+    "desc_len": 0,
+    "type": "bookshelf",
+    "hits": 0,
+    "results": [
+     "NITORI Nインボックス 引き出し式 [storage_box]",
+     "衣装ケース 3段 [storage_box]",
+     "収納ボックス 4個セット アイリスオーヤマ [storage_box]",
+     "ＩＲＩＳ ＯＨＹＡＭＡ チェスト 引き出し式 [storage_box]",
+     "アイリスオーヤマ　チェスト　引き出し式 [storage_box]"
+    ]
+   },
+   {
+    "query": "【美品】iPhone SE3 ブラック",
+    "desc_len": 55,
+    "type": "smartphone",
+    "hits": 0,
+    "results": [
+     "保護フィルムブルーライトカットiPhone13対応 [screen_protector]",
+     "ELECOM iPhone 15用 ガラスフィルム [screen_protector]",
+     "iPhoneSE第3世代液晶保護フィルム強化ガラス [screen_protector]",
+     "iPhone 15 保護フィルム 強化ガラス [screen_protector]",
+     "保護フィルム ２枚入り ｉＰｈｏｎｅ １４ Ｐｒｏ対応 [screen_protector]"
+    ]
+   },
+   {
+    "query": "文庫本七月の約束",
+    "desc_len": 58,
+    "type": "novel",
+    "hits": 1,
+    "results": [
+     "文庫本七月の約束 [novel]",
+     "教科書 [textbook]",
+     "ＴＯＥＩＣ 公式問題集 書き込みなし [textbook]",
+     "ST-310　風防付き [camp_stove]",
+     "問題集 大学入試 英単語 [textbook]"
+    ]
+   },
+   {
+    "query": "appleiPhoneSE第3世代ホワイト",
+    "desc_len": 0,
+    "type": "smartphone",
+    "hits": 0,
+    "results": [
+     "iPhoneSE第3世代液晶保護フィルム強化ガラス [screen_protector]",
+     "保護フィルムブルーライトカットiPhone13対応 [screen_protector]",
+     "iPhone 15 保護フィルム 強化ガラス [screen_protector]",
+     "ELECOM iPhone 15用 ガラスフィルム [screen_protector]",
+     "保護フィルム ２枚入り ｉＰｈｏｎｅ １４ Ｐｒｏ対応 [screen_protector]"
+    ]
+   }
+  ]
+ },
+ "c4_cluster_top_terms": [
+  [
+   "ラック",
+   "ラック",
+   "ラッ",
+   "たくさん",
+   "たくさ",
+   "漫画や"
+  ],
+  [
+   "ホン",
+   "ホン",
+   "イヤ",
+   "イヤホン",
+   "イヤホ",
+   "ヤホン"
+  ],
+  [
+   "ダンベル",
+   "ダンベ",
+   "ダン",
+   "ベル",
+   "ンベル",
+   "ンベ"
+  ],
+  [
+   "チェア",
+   "ェア",
+   "チェ",
+   "ア",
+   "デス",
+   "デスク"
+  ],
+  [
+   "す。",
+   "。",
+   "レン",
+   "レンジ",
+   "レンジ",
+   "ジ"
+  ],
+  [
+   "スノ",
+   "スノ",
+   "スノーボ",
+   "ノーボ",
+   "ノーボー",
+   "スノー"
+  ],
+  [
+   "全巻",
+   "巻",
+   "全巻",
+   "全",
+   "全巻",
+   "全巻セ"
+  ],
+  [
+   "ケース付",
+   "ース付",
+   "ース付き",
+   "ス付",
+   "ス付き",
+   "ース"
+  ],
+  [
+   "タオル",
+   "タオ",
+   "オル",
+   "オル",
+   "タオル",
+   "スタオル"
+  ],
+  [
+   "マウ",
+   "マウス",
+   "ウス",
+   "キー",
+   "ウス",
+   "マウス"
+  ],
+  [
+   "cm",
+   "cm",
+   "m",
+   "2",
+   "ュー",
+   "シュー"
+  ],
+  [
+   "ィルム",
+   "フィルム",
+   "ルム",
+   "フィル",
+   "ィル",
+   "ィルム"
+  ],
+  [
+   "。",
+   "す。",
+   "す。",
+   "ます",
+   "ます。",
+   "せん。"
+  ],
+  [
+   "シャツ",
+   "ャツ",
+   "シャ",
+   "ャツ",
+   "シャツ",
+   "tシャ"
+  ],
+  [
+   "マット",
+   "マット",
+   "マッ",
+   "トレ",
+   "宅ト",
+   "宅トレ"
+  ],
+  [
+   "詰め替",
+   "詰め",
+   "詰め替え",
+   "め替",
+   "め替え",
+   "剤"
+  ],
+  [
+   "ティッシ",
+   "ィッシ",
+   "ィッシュ",
+   "ッシュ",
+   "ティッ",
+   "ッシ"
+  ],
+  [
+   "ドカ",
+   "ッドカ",
+   "ドカバ",
+   "ッドカバ",
+   "ヘッドカ",
+   "ドカバー"
+  ],
+  [
+   "リーナ",
+   "クリーナ",
+   "リーナー",
+   "ーナー",
+   "ーナ",
+   "クリー"
+  ],
+  [
+   "型",
+   "レートオ",
+   "パレート",
+   "セパレ",
+   "セパ",
+   "ートオフ"
+  ],
+  [
+   "ファ",
+   "ソファ",
+   "ァ",
+   "ファ",
+   "ソファ",
+   "ソフ"
+  ],
+  [
+   "ットレ",
+   "マットレ",
+   "ットレス",
+   "トレス",
+   "ングル",
+   "シングル"
+  ],
+  [
+   "本体",
+   "トローラ",
+   "ントロー",
+   "コントロ",
+   "ントロ",
+   "ローラ"
+  ],
+  [
+   "バッグ",
+   "ッグ",
+   "バッグ",
+   "ッグ",
+   "バッ",
+   "グ"
+  ],
+  [
+   "ボックス",
+   "ボッ",
+   "ボック",
+   "ックス",
+   "クス",
+   "ス"
+  ],
+  [
+   "テント",
+   "テント",
+   "ント",
+   "テン",
+   "ドーム",
+   "ドー"
+  ],
+  [
+   "炊飯",
+   "炊飯器",
+   "飯器",
+   "炊飯器",
+   "飯器",
+   "器"
+  ],
+  [
+   "ライヤー",
+   "ドライヤ",
+   "ライヤ",
+   "ドラ",
+   "ドライ",
+   "ヤー"
+  ],
+  [
+   "ダウン",
+   "ダウ",
+   "ウン",
+   "ダウン",
+   "ダウ",
+   "ダ"
+  ],
+  [
+   "張り",
+   "ガット",
+   "ガッ",
+   "ガッ",
+   "ガット",
+   "ガ"
+  ]
+ ],
+ "reproducibility": {
+  "C3": true,
+  "C4": true
+ },
+ "saved_models": {
+  "C3": {
+   "model_version": "e7f62bc97467",
+   "reload_same_result": true
+  },
+  "C4": {
+   "model_version": "946dbd2b22ca",
+   "reload_same_result": true
+  }
+ }
+}
