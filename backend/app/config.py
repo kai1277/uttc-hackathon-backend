@@ -26,8 +26,28 @@ class Settings(BaseSettings):
     # Gemini 1 リクエストあたりのタイムアウト（秒、0.001〜300）。SDK にはミリ秒に変換して渡す
     gemini_timeout_seconds: float = Field(default=30.0, ge=0.001, le=300)
 
+    # Firebase Authentication（BE-02）: ID トークンの aud / iss の検証に使う。
+    # 未設定なら google_cloud_project を使う（firebase_project_id_or_default）
+    firebase_project_id: str | None = None
+
+    # 商品画像（BE-03）: 非公開 GCS バケット。値は INFRA-01 が決める。未設定なら画像機能は 503
+    gcs_bucket_name: str | None = None
+    # 署名付き URL の署名に使うサービスアカウントのメール。
+    # 未設定なら実行環境の認証情報から取得する。
+    # 【暫定】要否は INFRA-01 の検証結果で確定する（docs/architecture.md §12 R1-8）
+    gcs_signing_service_account: str | None = None
+    # 署名付き URL の有効期限（秒、60〜3600。既定 15 分）
+    image_signed_url_ttl_seconds: int = Field(default=900, ge=60, le=3600)
+
+    # 学習済みモデルの配置先（ML-01 / ML-02）【暫定】
+    ml_model_dir: str = "ml/models"
+
     # CORS: カンマ区切り（例: https://xxx.vercel.app,http://localhost:5173）
     cors_origins: str = "http://localhost:5173"
+
+    @property
+    def firebase_project_id_or_default(self) -> str | None:
+        return self.firebase_project_id or self.google_cloud_project
 
     @property
     def sqlalchemy_url(self) -> str | None:
