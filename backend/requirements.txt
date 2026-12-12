@@ -5,3 +5,6 @@ SQLAlchemy==2.0.36
 psycopg[binary]==3.2.3
 pydantic-settings==2.7.0
 google-genai==3.8.0
+google-cloud-storage==3.18.1
+Pillow==13.0.0
+python-multipart==0.0.34

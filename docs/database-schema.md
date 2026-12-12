@@ -377,7 +377,7 @@ CREATE INDEX ix_image_uploads_expires_at             ON image_uploads (expires_a
 ```
 
 - 保存されるのは、Pillow で実際にデコードして検証し、EXIF Orientation を反映してから再エンコードしたデータだけ
-  （入力・保存後とも 5 MiB 以下、総画素数 20,000,000 以下、JPEG / PNG / WebP、アニメーション不可、EXIF・位置情報等のメタデータは除去）。
+  （入力・保存後とも 5 MiB 以下、総画素数 20,000,000 以下、JPEG / PNG / WebP、MPO 形式の JPEG は主画像のみ保存、アニメーション不可、EXIF・位置情報等のメタデータは除去）。
   検証の詳細と異常系は [api-contract.md I7](api-contract.md#i7-post-apiimages--画像アップロード)。
 - 未紐付け画像の URL は発行しない（第三者に公開しない）。紐付け後の画像は、公開可能な商品の画像だけを
   レスポンスのたびに 15 分の署名付き URL で配信する（URL は DB に保存しない。[api-contract.md §2.1](api-contract.md#21-画像-url署名付き-url)）。
@@ -610,7 +610,7 @@ BEGIN
 ② 事前確認（ロックなし）: 本人の有効な未紐付けが 20 件以上なら 409 upload_limit_exceeded（GCS へのアップロードを省く）
 ③ GCS にアップロード（新しいキー、if_generation_match=0 で上書き禁止）。失敗 → 503 storage_unavailable
 ④ BEGIN
-   SELECT 1 FROM users WHERE id = :me FOR UPDATE              -- ユーザー単位のロック
+   SELECT 1 FROM users WHERE id = :me FOR NO KEY UPDATE       -- ユーザー単位のロック
    n = SELECT count(*) FROM image_uploads WHERE uploader_id = :me AND expires_at > now()
    n >= 20 → 例外 409 upload_limit_exceeded
    INSERT image_uploads (…, expires_at = now() + interval '24 hours')
@@ -621,7 +621,7 @@ BEGIN
 
 - ④ のロックにより、**同じユーザーの同時アップロードでも 20 件を超えない**（件数の確認と INSERT が直列化される）。
   ② は無駄なアップロードを減らすための事前確認で、正しさは ④ が保証する。
-- ロック順序は `users` → `image_uploads`。商品登録（§8.1）は `users` をロックしないため、逆順のロックは発生しない。
+- ロック順序は `users` → `image_uploads`。`FOR NO KEY UPDATE` は同じ行への同種のロックと競合するが、商品登録（§8.1）の外部キー参照で取得する `FOR KEY SHARE` とは競合しない。
 
 ### 9.3 有効期限
 - アップロードから **24 時間**。期限切れの画像は新しい商品に紐付けられない（§8.1 ③ の条件）。

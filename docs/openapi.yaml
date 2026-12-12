@@ -489,7 +489,9 @@ paths:
                   value:
                     error: { code: animated_image_not_supported, message: アニメーション画像は使用できません, details: null }
         "422": { $ref: "#/components/responses/ValidationError" }
-        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+          description: "database_unavailable / auth_unavailable / storage_unavailable / service_unavailable（画像処理の同時実行枠の待機時間超過）"
 
   # ------------------------------------------------------------------ transactions
   /api/items/{item_id}/purchase:
@@ -1190,7 +1192,7 @@ components:
         file:
           type: string
           format: binary
-          description: "JPEG / PNG / WebP、5 MiB 以下、20,000,000 画素以下、アニメーション不可（形式はサーバーがデコードして判定）"
+          description: "JPEG / PNG / WebP、5 MiB 以下、20,000,000 画素以下、MPO 形式の JPEG は主画像のみ検証・再エンコードして保存、アニメーション不可（形式はサーバーがデコードして判定）"
     ImageUpload:
       type: object
       description: 未紐付け画像。第三者に公開しないため URL を含めない（プレビューは FE のローカルファイルを使う）
