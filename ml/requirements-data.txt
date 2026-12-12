@@ -1,0 +1,3 @@
+# ML-00-D1 データ取得・共通前処理（ML 専用の隔離仮想環境 ml/.venv 用。backend の依存とは別）
+# Python 3.12 で動作確認（pyarrow 26.0.1 は cp312 の wheel を提供。numpy は実行時に不要）
+pyarrow==26.0.1
