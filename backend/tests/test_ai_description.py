@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from app.config import Settings
 from app.integrations.gemini import GeminiClient, GeminiError, get_gemini_client
 from app.main import create_app
-from app.models import Category
+from app.models import AiUsageEvent, Category
 from app.schemas.ai import AiDescriptionRequest
 from app.services.ai_description import (
     SYSTEM_INSTRUCTION,
@@ -74,7 +74,7 @@ def test_generate_description_success():
     }
     config = call["config"]
     assert config.system_instruction == SYSTEM_INSTRUCTION
-    assert config.max_output_tokens == 1024
+    assert config.max_output_tokens == 2048
 
 
 def test_minimal_input_omits_missing_fields():
@@ -142,6 +142,7 @@ def api(monkeypatch):
     """登録ユーザー 1 人・カテゴリ 1 件の SQLite と、Gemini を差し替えるクライアント。"""
     engine = create_users_engine()
     Category.__table__.create(engine)
+    AiUsageEvent.__table__.create(engine)
     factory = install_db(monkeypatch, engine)
     add_user(factory, "uid-registered", "たろう")
     with factory() as db:
@@ -260,7 +261,7 @@ def test_api_gemini_timeout_and_error_are_hidden(api, monkeypatch, caplog, error
 # ---------------------------------------------------------------- 契約（docs/openapi.yaml）との照合
 
 OPENAPI_YAML = Path(__file__).resolve().parents[2] / "docs" / "openapi.yaml"
-NOT_IMPLEMENTED_RESPONSES = {"429"}  # 利用回数の上限は暫定仕様のため未実装（完了報告に記載）
+NOT_IMPLEMENTED_RESPONSES: set[str] = set()
 
 
 def test_contract_matches_openapi_yaml():

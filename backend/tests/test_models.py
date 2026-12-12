@@ -19,7 +19,15 @@ from app.models import ItemCondition, ItemStatus, TransactionStatus
 
 BACKEND = Path(__file__).resolve().parents[1]
 
-TABLES = {"users", "categories", "items", "item_images", "transactions", "image_uploads"}
+TABLES = {
+    "users",
+    "categories",
+    "items",
+    "item_images",
+    "transactions",
+    "image_uploads",
+    "ai_usage_events",
+}
 
 # docs/database-schema.md §5 の DDL に記載された制約名・インデックス名（生成後の名前）
 EXPECTED_CHECKS = {
@@ -58,6 +66,8 @@ EXPECTED_INDEXES = {
     "ix_transactions_buyer_id_created_at",
     "ix_image_uploads_uploader_id_expires_at",
     "ix_image_uploads_expires_at",
+    "ix_ai_usage_events_user_id_created_at",
+    "ix_ai_usage_events_created_at",
 }
 # 外部キー: (テーブル, 列) → (参照先テーブル, ON DELETE)（§4）
 EXPECTED_FKS = {
@@ -67,6 +77,7 @@ EXPECTED_FKS = {
     ("transactions", "item_id"): ("items", "RESTRICT"),
     ("transactions", "buyer_id"): ("users", "RESTRICT"),
     ("image_uploads", "uploader_id"): ("users", "CASCADE"),
+    ("ai_usage_events", "user_id"): ("users", "RESTRICT"),
 }
 # §5.2 の初期カテゴリ（sort_order, name）
 EXPECTED_CATEGORIES = [
@@ -102,7 +113,8 @@ def _script() -> ScriptDirectory:
 
 def _initial_migration():
     script = _script()
-    rev = script.get_revision(script.get_current_head())
+    (base,) = script.get_bases()
+    rev = script.get_revision(base)
     spec = importlib.util.spec_from_file_location("initial_migration", rev.path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -169,8 +181,9 @@ def test_migration_check_sql_matches_models():
                     f'"{c.name}"'
                 )
                 assert re.search(pattern, source), c.name
+    all_sources = "".join(Path(r.path).read_text() for r in _script().walk_revisions())
     for name in EXPECTED_UNIQUES | EXPECTED_INDEXES:
-        assert f'"{name}"' in source, name
+        assert f'"{name}"' in all_sources, name
 
 
 def test_initial_categories_seed():

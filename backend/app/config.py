@@ -25,6 +25,14 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash"
     # Gemini 1 リクエストあたりのタイムアウト（秒、0.001〜300）。SDK にはミリ秒に変換して渡す
     gemini_timeout_seconds: float = Field(default=30.0, ge=0.001, le=300)
+    # M1 商品説明文の生成の最大出力トークン（GenerateContentConfig.max_output_tokens）
+    ai_description_max_output_tokens: int = Field(default=2048, ge=1, le=65536)
+
+    # AI の利用回数の上限（AI-01-L。PostgreSQL の ai_usage_events で数える。日次は UTC）
+    # ユーザー単位: 直近 60 秒間・UTC の当日。サービス全体: UTC の当日（全ユーザーの合計）
+    ai_rate_limit_user_per_minute: int = Field(default=5, gt=0)
+    ai_rate_limit_user_per_day: int = Field(default=50, gt=0)
+    ai_rate_limit_global_per_day: int = Field(default=500, gt=0)
 
     # Firebase Authentication（BE-02）: ID トークンの aud / iss の検証に使う。
     # 未設定なら google_cloud_project を使う（firebase_project_id_or_default）
