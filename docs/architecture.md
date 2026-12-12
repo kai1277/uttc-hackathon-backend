@@ -326,7 +326,7 @@ python -c "from app.main import app; r=[(m,x.path) for x in app.routes for m in 
 | 取引は当事者のみ閲覧 | 当事者以外は 404。一覧は `buyer_id = 自分 OR items.seller_id = 自分` で絞り込む（`item_id` 指定時も同じ） |
 | 状態遷移の権限 | 発送=出品者、完了=購入者、キャンセル=当事者（発送前のみ）。更新件数が 1 でなければ後続の更新をしない |
 | 他人の画像を紐付けられない | `DELETE image_uploads WHERE uploader_id = 自分 …`。失敗理由を区別しない 400 `invalid_image` |
-| 画像のサイズ・形式・件数制限 | 入力・保存後とも 5 MiB、JPEG/PNG/WebP（Pillow でデコードして判定）、2,000 万画素、アニメーション拒否、未紐付け 20 件（ユーザー単位のロック）、1 商品 5 枚 |
+| 画像のサイズ・形式・件数制限 | 入力・保存後とも 5 MiB、JPEG/PNG/WebP（Pillow でデコードして判定。MPO 形式の JPEG は主画像のみ保存）、2,000 万画素、アニメーション拒否、未紐付け 20 件（ユーザー行に `FOR NO KEY UPDATE`）、1 商品 5 枚 |
 | 画像のメタデータ | EXIF Orientation を反映してから再エンコードし、EXIF・位置情報等を除去 |
 | 画像の公開範囲 | 非公開バケット。署名付き URL は公開可能な商品の画像だけに発行。未紐付け画像は URL を返さない |
 | 内部診断情報を返さない | 既存の `AppError` / 422 サニタイズ / 500 変換を使う。GCS・Firebase・Gemini の例外は型名と分類のみログに出し、固定文言を返す |

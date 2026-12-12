@@ -104,7 +104,7 @@
 | 413 | `processed_image_too_large` | 再エンコード後のファイルが 5 MiB 超 |
 | 415 | `unsupported_media_type` | JPEG / PNG / WebP 以外の形式 |
 | 415 | `corrupted_image` | 画像としてデコードできない・破損している |
-| 415 | `animated_image_not_supported` | アニメーション画像（複数フレーム） |
+| 415 | `animated_image_not_supported` | アニメーション画像（MPO 形式の JPEG を除く） |
 | 422 | `validation_error` | 入力検証エラー |
 | 429 | `too_many_requests` | 【暫定】AI の利用回数の上限（M1） |
 | 500 | `internal_error` | 想定外のエラー（DB の実行中の接続障害を含む。§1.7） |
@@ -112,6 +112,7 @@
 | 503 | `ai_unavailable` | Gemini を利用できない |
 | 503 | `auth_unavailable` | Firebase のトークン検証基盤を利用できない |
 | 503 | `storage_unavailable` | GCS を利用できない（アップロード・署名付き URL の発行） |
+| 503 | `service_unavailable` | 画像処理の同時実行枠の待機時間が上限を超えた |
 | 503 | `ml_unavailable` | 【暫定】学習済みモデルを利用できない（M2） |
 
 - 画像のエラーコード（`image_dimensions_too_large`・`processed_image_too_large`・`corrupted_image`・`animated_image_not_supported`）の名称と
@@ -388,17 +389,18 @@
   | 2 | ファイル本体のサイズ | 1〜5,242,880 バイト。上限＋1 バイトまでしか読まない | 413 `payload_too_large` |
   | 3 | 形式 | **クライアントの `Content-Type`・拡張子は信用しない**。Pillow で開いて判定した形式が JPEG / PNG / WebP | 415 `unsupported_media_type` |
   | 4 | 総画素数 | 幅×高さ ≤ 20,000,000。**デコード（`load()`）の前に**ヘッダーの寸法で確認する | 413 `image_dimensions_too_large` |
-  | 5 | アニメーション | `getattr(img, "is_animated", False)` または `n_frames > 1` なら拒否 | 415 `animated_image_not_supported` |
+  | 5 | アニメーション | MPO 形式の JPEG を除き、`getattr(img, "is_animated", False)` または `n_frames > 1` なら拒否 | 415 `animated_image_not_supported` |
   | 6 | デコード | Pillow で実際に全体をデコードできる（`Image.MAX_IMAGE_PIXELS = 20_000_000`、`DecompressionBombWarning` はエラーとして扱う） | 415 `corrupted_image` |
   | 7 | 向き | `ImageOps.exif_transpose()` で EXIF Orientation を反映 | — |
   | 8 | 再エンコード | 入力と同じ形式で保存し直す（JPEG: 品質 85、PNG: 最適化、WebP: 品質 85）。**EXIF・位置情報・XMP・ICC 等のメタデータを引き継がない** | — |
   | 9 | 保存後のサイズ | 再エンコード後 1〜5,242,880 バイト | 413 `processed_image_too_large` |
   | 10 | 件数 | 本人の有効な未紐付け画像が 20 件未満（同時アップロードでも超えない: [database-schema.md §9.2](database-schema.md#92-アップロードpost-apiimages)） | 409 `upload_limit_exceeded` |
 
+- MPO 形式の JPEG はアニメーションと区別し、主画像（先頭）に通常の画像検証・向き補正・再エンコードを適用して JPEG として保存する。入力サイズの制限はファイル全体に適用する。
 - 保存されるのは**サーバーが再エンコードしたデータだけ**。`size_bytes`・`content_type` は保存後のデータの値。
 - GCS のキーはサーバーが生成（`images/{uuid4}.{jpg|png|webp}`）。元のファイル名は保存しない。有効期限は 24 時間。
 - レスポンス: **201** `ImageUpload`（Location ヘッダーなし）
-- エラー: 413、415、409、422（`file` がない）、503 `storage_unavailable`
+- エラー: 413、415、409、422（`file` がない）、503 `storage_unavailable`、503 `service_unavailable`（画像処理の同時実行枠の待機時間超過）
 - DB: `image_uploads` に INSERT（GCS → DB の順。失敗時の扱いは [database-schema.md §9](database-schema.md#9-未紐付け画像db-と-gcs-の整合性確定)）
 - **リクエスト全体の上限は、`Content-Length` がない場合や実際の本文と一致しない場合でも、受信中の実データ量に基づいて制限する。**
   `Content-Length` は信用せず、本文を受信しながら累計バイト数を数え、6 MiB を超えた時点で受信を打ち切って 413 `payload_too_large` を返す。
