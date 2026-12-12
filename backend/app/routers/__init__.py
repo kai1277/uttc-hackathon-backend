@@ -7,7 +7,7 @@
 
 from fastapi import APIRouter, FastAPI
 
-from app.routers import health, users
+from app.routers import ai, health, users
 
 API_PREFIX = "/api"
 
@@ -18,4 +18,5 @@ def register_routers(app: FastAPI) -> None:
     api_router = APIRouter(prefix=API_PREFIX)
     # 例: api_router.include_router(items.router)
     api_router.include_router(users.router)
+    api_router.include_router(ai.router)
     app.include_router(api_router)
