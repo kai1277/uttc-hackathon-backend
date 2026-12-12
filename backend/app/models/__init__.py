@@ -6,5 +6,23 @@
 """
 
 from app.db import Base
+from app.models.category import Category
+from app.models.enums import ItemCondition, ItemStatus, TransactionStatus
+from app.models.image_upload import ImageUpload
+from app.models.item import Item
+from app.models.item_image import ItemImage
+from app.models.transaction import Transaction
+from app.models.user import User
 
-__all__ = ["Base"]
+__all__ = [
+    "Base",
+    "Category",
+    "ImageUpload",
+    "Item",
+    "ItemCondition",
+    "ItemImage",
+    "ItemStatus",
+    "Transaction",
+    "TransactionStatus",
+    "User",
+]
