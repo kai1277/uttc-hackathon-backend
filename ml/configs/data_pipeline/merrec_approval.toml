@@ -1,0 +1,20 @@
+# MerRec 実データ取得の承認記録（ML-00-D2 の取得ゲート）
+#
+# - これは誤操作を防ぐためのローカル制御であり、利用許諾そのものでも、強固なセキュリティ境界でもない。
+# - 承認の実体は、全体管理側がレビュー・承認したこのファイルの変更（PR 等）である。
+#   環境変数や実行引数だけで承認済み・利用条件確認済みにはならない。
+# - 取得には以下がすべて必要: status = "approved"、license_review_status =
+#   "confirmed_by_project_management"、revision・manifest ダイジェスト・予算が設定／manifest と一致、
+#   manifest の合計サイズ <= 承認予算、承認者・日時（有効な UTC）・記録の記入、
+#   承認時のライセンス表記（approved_license_tag）が設定・manifest と一致、CLI の --execute。
+# - ML-00-D1 の初期状態は「取得を許可しない」。
+
+status = "not_approved"
+license_review_status = "unconfirmed"
+approved_revision = ""
+approved_manifest_digest = ""
+approved_budget_bytes = 0
+approved_by = ""
+approved_at_utc = ""
+approved_license_tag = ""
+approval_reference = ""

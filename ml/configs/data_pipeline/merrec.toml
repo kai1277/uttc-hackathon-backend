@@ -1,0 +1,49 @@
+# ML-00-D1: MerRec データ取得・共通前処理の設定（秘密情報・環境固有値を書かない）
+# パスはすべて ml/ からの相対パス。データ・中間生成物・キャッシュは Git 管理外（/.gitignore）。
+
+[dataset]
+repo_id = "mercari-us/merrec"
+repo_type = "dataset"
+# 完全なコミット SHA（40 桁）のみ受け付ける。"main" や短縮 SHA は不可。
+revision = "dd2b3c6f6f19d4814bb839ee6e8ab41926a14343"
+license = "cc-by-nc-4.0"
+months = ["20230501", "20230601", "20230701", "20230801", "20230901", "20231001"]
+shards_per_month = 2
+selection_seed = 42
+
+[acquisition]
+# 取得予算（アプリケーションが受信・保存する HTTP 本文バイト数の上限。物理通信量の保証ではない）
+budget_bytes = 1_100_000_000
+manifest_path = "configs/data_pipeline/merrec_manifest.json"
+approval_path = "configs/data_pipeline/merrec_approval.toml"
+raw_dir = "data/merrec/raw"
+timeout_seconds = 60
+metadata_max_bytes = 2_000_000
+chunk_bytes = 1_048_576
+
+[splits]
+# すべて UTC。[start, end)
+train_start = "2023-05-01T00:00:00Z"
+valid_start = "2023-09-01T00:00:00Z"
+test_start = "2023-10-01T00:00:00Z"
+test_end = "2023-11-01T00:00:00Z"
+
+[processing]
+interim_dir = "data/merrec/interim"
+processed_dir = "data/merrec/processed"
+reports_dir = "artifacts/data_pipeline"
+pseudonym_key_path = "cache/data_pipeline/pseudonym.key"
+data_seed = 42
+
+[near_duplicate]
+generic_title_max_tokens = 2
+generic_title_min_count = 50
+
+[sampling]
+dev = 10_000
+main = 50_000
+compare = 100_000
+
+[recommendation]
+# (user_id, sequence_id) のハッシュで系列単位に抽出する割合（1.0 = 取得シャード内の全系列）
+sequence_fraction = 1.0

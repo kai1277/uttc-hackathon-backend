@@ -10,8 +10,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
-ml/data/
-ml/models/*.joblib
+# ML 生成物（データ・中間データ・モデル・語彙・ベクトル・キャッシュ）は Git 管理外
+/ml/data/
+/ml/models/
+/ml/artifacts/
+/ml/cache/
+/ml/notebooks/.ipynb_checkpoints/
 
 # 秘密情報・ローカル設定
 infra/env.local.sh

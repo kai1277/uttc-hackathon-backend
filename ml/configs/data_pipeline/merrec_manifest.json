@@ -1,0 +1,167 @@
+{
+  "manifest_version": 1,
+  "dataset": {
+    "repo_id": "mercari-us/merrec",
+    "repo_type": "dataset",
+    "revision": "dd2b3c6f6f19d4814bb839ee6e8ab41926a14343",
+    "license_tag": "cc-by-nc-4.0",
+    "gated": false,
+    "hub_last_modified": "2025-07-21T17:36:59.000Z",
+    "file_format": "parquet"
+  },
+  "metadata_fetched_at_utc": "2026-12-12T00:19:21Z",
+  "metadata_source": "Hugging Face Hub API (revision, tree) - metadata only",
+  "selection": {
+    "seed": 42,
+    "months": [
+      "20230501",
+      "20230601",
+      "20230701",
+      "20230801",
+      "20230901",
+      "20231001"
+    ],
+    "shards_per_month": 2,
+    "method": "per month: keep entries '<month>/<12 digits>.parquet', sort paths, random.Random(f'merrec-shards:{seed}:{month}').sample(paths, k), sort selection"
+  },
+  "months": {
+    "20230501": {
+      "available_shards": 312,
+      "available_bytes": 23160450876,
+      "ignored_entries": 0,
+      "selected_shards": 2,
+      "selected_bytes": 159456241
+    },
+    "20230601": {
+      "available_shards": 324,
+      "available_bytes": 24165436709,
+      "ignored_entries": 0,
+      "selected_shards": 2,
+      "selected_bytes": 142430023
+    },
+    "20230701": {
+      "available_shards": 359,
+      "available_bytes": 27280482643,
+      "ignored_entries": 0,
+      "selected_shards": 2,
+      "selected_bytes": 150113101
+    },
+    "20230801": {
+      "available_shards": 386,
+      "available_bytes": 30115807873,
+      "ignored_entries": 0,
+      "selected_shards": 2,
+      "selected_bytes": 165283914
+    },
+    "20230901": {
+      "available_shards": 380,
+      "available_bytes": 29223830144,
+      "ignored_entries": 0,
+      "selected_shards": 2,
+      "selected_bytes": 152409379
+    },
+    "20231001": {
+      "available_shards": 409,
+      "available_bytes": 32129966185,
+      "ignored_entries": 0,
+      "selected_shards": 2,
+      "selected_bytes": 164538348
+    }
+  },
+  "files": [
+    {
+      "path": "20230501/000000000140.parquet",
+      "size": 80584584,
+      "lfs_sha256": "1b34ea9fec3caac32bb9cb98c7722221dbed59446f3cd96bc851aa54d8bfd2fd",
+      "git_oid": "cd76637ea4701e98b9af84035a9a4f51ff5d7735",
+      "month": "20230501"
+    },
+    {
+      "path": "20230501/000000000189.parquet",
+      "size": 78871657,
+      "lfs_sha256": "122a485b1e191a8b38b912ffe7758144a7c63e120eb2ace663d9da9ec925acc4",
+      "git_oid": "eb26700901bdfd7ea2659cafa5f151c59422bc9e",
+      "month": "20230501"
+    },
+    {
+      "path": "20230601/000000000128.parquet",
+      "size": 76599124,
+      "lfs_sha256": "906dc4a879ac1ed4f581d9df6a39c43dc3989f09e0eaff1c8c7fd77642f50c44",
+      "git_oid": "e24361a8d1a4095870f56ddf689128a555ccee3d",
+      "month": "20230601"
+    },
+    {
+      "path": "20230601/000000000321.parquet",
+      "size": 65830899,
+      "lfs_sha256": "303488de194b342768fa9980fbab512259d5ec4e9a38f585335bfa95c3d13ae8",
+      "git_oid": "5520f0a68c0da4734482a9be0e367f06c4c52552",
+      "month": "20230601"
+    },
+    {
+      "path": "20230701/000000000329.parquet",
+      "size": 73495658,
+      "lfs_sha256": "6689da5b26af6e18f041ed79c7fd57a605ab15319f1ef4c74b8e60bc775080c4",
+      "git_oid": "61695f315e1de531726de65c6a08868bb20862fd",
+      "month": "20230701"
+    },
+    {
+      "path": "20230701/000000000344.parquet",
+      "size": 76617443,
+      "lfs_sha256": "0d175ba46ec62094a2bbaf7c661a36991c59e40f5a1eafcf0ec889a5d6b5fff7",
+      "git_oid": "5de666cbdf66b9e0be872709bb23abb794da6b3d",
+      "month": "20230701"
+    },
+    {
+      "path": "20230801/000000000015.parquet",
+      "size": 77830784,
+      "lfs_sha256": "c38951e984bec02f360edc928ef8bcdfff17f8f8db8ab57f78e598f3d4eea923",
+      "git_oid": "5e610629849276603ec25359439e2837d6fd9204",
+      "month": "20230801"
+    },
+    {
+      "path": "20230801/000000000166.parquet",
+      "size": 87453130,
+      "lfs_sha256": "ac341bac9edaff99d5784efd1742698ffe236cd20080d5f2e38be2a735bb410c",
+      "git_oid": "d29aed5f17ef9f9b046f4e4d253ba82381c7a0c3",
+      "month": "20230801"
+    },
+    {
+      "path": "20230901/000000000259.parquet",
+      "size": 74930855,
+      "lfs_sha256": "5555920ac6b5c640c4cbbba5beaa1e95a6f478c4ad19c10446c66ddb1fe94ab0",
+      "git_oid": "ec2caddaa9e576462b30cab392f98a80ec0fac4a",
+      "month": "20230901"
+    },
+    {
+      "path": "20230901/000000000312.parquet",
+      "size": 77478524,
+      "lfs_sha256": "b2c27c6e8ed017b47951c7e171eb5e8619aef735a1c3840c243a26722bdefab5",
+      "git_oid": "d4bab5528d61f2bd027465e632f8084a65ef0ee7",
+      "month": "20230901"
+    },
+    {
+      "path": "20231001/000000000024.parquet",
+      "size": 84063624,
+      "lfs_sha256": "76a5bb0735223909daba9a0fa8172909ab2f11711d55bce7106f0502c119b2c7",
+      "git_oid": "c916ab7990ae2185f10ee177ed10487dabc3c197",
+      "month": "20231001"
+    },
+    {
+      "path": "20231001/000000000351.parquet",
+      "size": 80474724,
+      "lfs_sha256": "53e848095ac461125a193ded788f34eee12502aac1ba5496011704a8e291862b",
+      "git_oid": "dbeff576499a532fcfc05e6e41052eb272d0014b",
+      "month": "20231001"
+    }
+  ],
+  "total_bytes": 934231006,
+  "budget_bytes": 1100000000,
+  "license_review": {
+    "status": "unconfirmed",
+    "note": "利用条件の判断は全体管理側が行う。本 manifest は利用許諾を示さない。"
+  },
+  "acquisition": {
+    "status": "not_started",
+    "note": "取得結果は raw_dir の記録に保存する"
+  }
+}
