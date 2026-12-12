@@ -7,6 +7,7 @@
 
 from fastapi import APIRouter, FastAPI
 
+
 from app.routers import ai, categories, health, images, items, transactions, users
 
 API_PREFIX = "/api"

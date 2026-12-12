@@ -37,6 +37,8 @@ class AppError(Exception):
     status_code: int = status.HTTP_400_BAD_REQUEST
     code: str = "bad_request"
     message: str = "リクエストが不正です"
+    # レスポンスに付けるヘッダー（例: 429 の Retry-After）。公開してよい値だけを入れる
+    headers: dict[str, str] | None = None
 
     def __init__(
         self,
@@ -114,7 +116,11 @@ _HTTP_5XX_DEFAULT = ("server_error", "サーバーでエラーが発生しまし
 
 async def _app_error_handler(_: Request, exc: AppError) -> JSONResponse:
     return error_json_response(
-        exc.status_code, exc.code, exc.message, jsonable_encoder(exc.details)
+        exc.status_code,
+        exc.code,
+        exc.message,
+        jsonable_encoder(exc.details),
+        headers=exc.headers,
     )
 
 

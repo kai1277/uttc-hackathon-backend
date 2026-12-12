@@ -106,7 +106,7 @@
 | 415 | `corrupted_image` | 画像としてデコードできない・破損している |
 | 415 | `animated_image_not_supported` | アニメーション画像（MPO 形式の JPEG を除く） |
 | 422 | `validation_error` | 入力検証エラー |
-| 429 | `too_many_requests` | 【暫定】AI の利用回数の上限（M1） |
+| 429 | `rate_limit_exceeded` | AI の利用上限（M1）。`Retry-After` は秒単位 |
 | 500 | `internal_error` | 想定外のエラー（DB の実行中の接続障害を含む。§1.7） |
 | 503 | `database_unavailable` | DB が未設定 |
 | 503 | `ai_unavailable` | Gemini を利用できない |
@@ -235,7 +235,7 @@
 | T4 | POST | `/api/transactions/{transaction_id}/ship` | 必須 | 出品者 | BE-04 | 確定 |
 | T5 | POST | `/api/transactions/{transaction_id}/complete` | 必須 | 購入者 | BE-04 | 確定 |
 | T6 | POST | `/api/transactions/{transaction_id}/cancel` | 必須 | 当事者 | BE-04 | 確定 |
-| M1 | POST | `/api/ai/description` | 必須 | 登録ユーザー | AI-01 | 暫定 |
+| M1 | POST | `/api/ai/description` | 必須 | 登録ユーザー | AI-01 | 確定 |
 | M2 | POST | `/api/ai/price-prediction` | 必須 | 登録ユーザー | ML-01 | 暫定 |
 | M3 | GET | `/api/items/{item_id}/similar` | 不要 | 誰でも | ML-02 | 暫定 |
 
@@ -541,24 +541,29 @@ T4 のレスポンス（200）:
 
 ## 7. AI・ML API
 
-| API | 確定している部分 | 暫定の部分（ML-00 / AI-01 / ML-01 / ML-02 の結果で変更し得る） |
+| API | 確定している部分 | 暫定の部分（ML-00 / ML-01 / ML-02 の結果で変更し得る） |
 | --- | --- | --- |
-| M1 | パス・メソッド・認証必須・503 `ai_unavailable`・DB に保存しない・`description` を返す | リクエストの入力項目、画像入力の有無、利用回数の上限（429） |
+| M1 | 登録済みユーザーのテキスト入力、説明文の生成、利用上限とエラー | なし |
 | M2 | パス・メソッド・認証必須・`predicted_price`（整数円、1〜9999999）を返す | 入力項目、`min_price` / `max_price` の有無、503 `ml_unavailable` の条件 |
 | M3 | パス・メソッド・認証不要・`ItemSummaryPage` を返す・`listed` のみ・自身を除く | 類似度の算出方法、モデルがない場合のフォールバック |
 
 暫定部分を変更する場合は、担当タスクが本書と openapi.yaml を更新して報告する。
 
 ### M1. POST /api/ai/description — 商品説明文の生成（AI-01）
-- 認証: 必須（Gemini の利用料金を守るため）。
-- リクエスト `AiDescriptionRequest`【暫定】: `name`（必須 1〜100）、`category_id`（任意）、`brand`（任意 ≤100）、`condition`（任意）、`notes`（任意 ≤500）
-- レスポンス: **200** `AiDescriptionResponse` = `{"description": "…"}`（2000 文字以内に切り詰める）
-- エラー: 400 `invalid_category`、422、429 `too_many_requests`【暫定】、503 `ai_unavailable`
-- 利用量の制御【暫定・AI-01 の公開前に必須】:
-  - 出力トークンの上限（`GenerateContentConfig.max_output_tokens`、目安 1024）
-  - タイムアウトは既存の `GEMINI_TIMEOUT_SECONDS`（既定 30 秒）、自動リトライなし
-  - ユーザー単位の利用回数の上限（目安: 1 分 5 回・1 日 50 回。初期実装はインスタンス内のメモリで数える簡易方式）。超過時は 429 `too_many_requests`
-- ユーザー入力はプロンプト内でデータとして区切って渡し、システム指示と混ぜない。生成結果は保存しない。
+- 登録済みユーザーの認証が必須。テキスト入力のみで、画像は受け付けない。
+- `AiDescriptionRequest` は `name`（必須 1〜100 文字）、`category_id`（任意）、`brand`（任意 ≤100 文字）、`condition`（任意）、`notes`（任意 ≤500 文字）。
+- **200** `AiDescriptionResponse` は `{"description": "…"}`。日本語で 300〜500 文字程度を目安に生成し、最大 2000 文字に切り詰める。入力はシステム指示と区別し、未入力の商品情報を捏造しないよう指示する。生成結果は保存せず、出品前にユーザーが確認・編集する。
+- Gemini の最大出力は既定 2048 トークン（`AI_DESCRIPTION_MAX_OUTPUT_TOKENS`）、タイムアウトは既定 30 秒（`GEMINI_TIMEOUT_SECONDS`）。自動リトライなし。
+- エラーは 400 `invalid_category`、401、403、422、429 `rate_limit_exceeded`、503 `ai_unavailable`（Gemini 障害・タイムアウト等）。認証関連は共通仕様に従う。
+
+| 対象 | 既定の上限 | 変更用の環境変数 |
+| --- | --- | --- |
+| ユーザーごと | 直近 60 秒間に 5 回 | `AI_RATE_LIMIT_USER_PER_MINUTE` |
+| ユーザーごと | UTC 日次 50 回 | `AI_RATE_LIMIT_USER_PER_DAY` |
+| サービス全体 | UTC 日次 500 回 | `AI_RATE_LIMIT_GLOBAL_PER_DAY` |
+
+日次枠は UTC 0 時に更新する。いずれかの上限に達すると 429 を返し、該当する全制限の解除待ち時間の最大値を秒単位で切り上げて `Retry-After` に設定する（最小 1 秒）。
+認証・入力・カテゴリ検証エラーと上限超過では枠を消費しない。Gemini 呼び出し前に確保した枠は生成失敗時も原則返却しない。
 
 ### M2. POST /api/ai/price-prediction — 出品価格の予測（ML-01）
 - 認証: 必須。

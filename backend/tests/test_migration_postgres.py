@@ -100,6 +100,11 @@ EXPECTED_COLUMNS = {
         "created_at": TSTZ_NN,
         "expires_at": TSTZ_NN,
     },
+    "ai_usage_events": {
+        "id": UUID_NN,
+        "user_id": UUID_NN,
+        "created_at": TSTZ_NN,
+    },
 }
 EXPECTED_DEFAULTS = {
     ("categories", "sort_order"): "0",
@@ -208,8 +213,15 @@ def test_initial_migration_on_real_postgres(pg):
         _assert_behaviors(conn)
         trans.rollback()
 
-    # 2. downgrade（base まで）: すべてのテーブル・インデックス・初期データが削除される
+    # 2a. downgrade -1: 最新の revision（ai_usage_events）だけが削除され、他は残る
     alembic("downgrade", "-1")
+    with engine.connect() as conn:
+        assert _public_tables(conn) == TABLES - {"ai_usage_events"}
+        _assert_seed(conn)
+    alembic("upgrade", "head")
+
+    # 2b. downgrade（base まで）: すべてのテーブル・インデックス・初期データが削除される
+    alembic("downgrade", "base")
     with engine.connect() as conn:
         assert _version(conn) is None
         assert _public_tables(conn) == set()

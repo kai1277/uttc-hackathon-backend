@@ -11,15 +11,26 @@ from app.services import ai_description
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
+_DESCRIPTION_RESPONSES = error_responses(400, 401, 403, 429, 503)
+_DESCRIPTION_RESPONSES[429] = {
+    **_DESCRIPTION_RESPONSES[429],
+    "description": "rate_limit_exceeded（AI の利用回数の上限）",
+    "headers": {
+        "Retry-After": {
+            "description": "該当するすべての上限が解除されるまでの秒数",
+            "schema": {"type": "integer", "minimum": 1},
+        }
+    },
+}
+
 
 @router.post(
     "/description",
     operation_id="generate_item_description",
     response_model=AiDescriptionResponse,
-    responses=error_responses(400, 401, 403, 503),
+    responses=_DESCRIPTION_RESPONSES,
 )
 def generate_item_description(
-    body: AiDescriptionRequest, _user: CurrentUser, db: DbSession, gemini: GeminiDep
+    body: AiDescriptionRequest, user: CurrentUser, db: DbSession, gemini: GeminiDep
 ) -> AiDescriptionResponse:
-    category_name = ai_description.resolve_category_name(db, body.category_id)
-    return ai_description.generate_description(gemini, body, category_name=category_name)
+    return ai_description.generate_for_user(db, gemini, user.id, body)
