@@ -72,3 +72,15 @@ PYTHONDONTWRITEBYTECODE=1 ml/.venv/bin/python -m unittest discover -s ml/tests -
 ```
 
 ML-00 の調査スクリプトのテストのみなら、従来どおり標準ライブラリだけで実行できる: `python3.12 -m unittest discover -s ml/tests -p 'test_ml00*.py'`。
+
+## 日本語商品情報による類似商品推薦（ML-02-B、合成データ）
+
+- [実験報告](reports/ml02b_experiment_report.md)（合成データ、正解ラベル、EXP-C0-B / C3 / C4 の比較、定性評価、採用方針）、集計値は `reports/ml02b_results.json`
+- コード: `ml/src/recommendation/`、実行スクリプト: `ml/scripts/train_recommendation_ja.py`、設定: `ml/configs/recommendation/ml02b.toml`
+- **すべて自作の合成データによる結果で、実環境での精度ではない。** MerRec は使っていない。
+
+```bash
+ml/.venv/bin/pip install -r ml/requirements-recommendation.txt
+ml/.venv/bin/python ml/scripts/train_recommendation_ja.py
+PYTHONDONTWRITEBYTECODE=1 ml/.venv/bin/python -m unittest discover -s ml/tests -p 'test_recommendation.py'
+```

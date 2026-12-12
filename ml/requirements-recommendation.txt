@@ -1,0 +1,7 @@
+# ML-02-B 類似商品推薦（TF-IDF / TruncatedSVD / KMeans）。ML 専用の仮想環境 ml/.venv 用（backend とは別）
+# Python 3.12 で動作確認。numpy・scipy・joblib は scikit-learn の依存（再現性のため版を固定）
+scikit-learn==1.10.0
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.8.0
