@@ -1,0 +1,6 @@
+# 契約検証専用（本番依存に含めない）。backend/requirements-dev.txt と同じ venv に追加でインストールする
+openapi-spec-validator==0.9.0
+PyYAML==6.0.4
+jsonschema==4.26.0
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
