@@ -1,0 +1,73 @@
+# ML-02-B: 日本語商品情報（合成データ）による類似商品推薦の実験設定
+# 実行: ml/.venv/bin/python ml/scripts/train_recommendation_ja.py --config ml/configs/recommendation/ml02b.toml
+
+seed = 42
+
+[data]
+# 合成データ（ml/src/recommendation/synthetic_ja.py）。出力先は Git 管理外の ml/data/
+n_items = 1000
+seed = 42
+new_frac = 0.10            # fit に含めない新規商品の割合（product_type で層化）
+out_dir = "ml/data/recommendation_ja"
+
+[eval]
+ks = [5, 10]
+selection_metric = "ndcg"  # catalog_val の NDCG@5 でモデル・クラスタ数を選ぶ
+selection_k = 5
+# KMeans 併用（C4）を採用候補とする事前基準（ml00_experiment_plan.md §3.5 に準拠）
+max_relative_ndcg_drop = 0.05   # C3 に対する NDCG@5 の相対低下が 5% 以内
+max_shortage_rate = 0.20        # 同一クラスタの候補が k 件未満になるクエリの割合が 20% 以下
+
+# EXP-C3: TF-IDF の比較候補（少数のみ）。sublinear_tf=true、L2 正規化は共通
+[[c3]]
+analyzer = "char_wb"
+ngram_min = 2
+ngram_max = 3
+min_df = 2
+max_df = 1.0
+
+[[c3]]
+analyzer = "char_wb"
+ngram_min = 2
+ngram_max = 4
+min_df = 2
+max_df = 1.0
+
+[[c3]]
+analyzer = "char"
+ngram_min = 2
+ngram_max = 4
+min_df = 2
+max_df = 1.0
+
+[[c3]]
+analyzer = "char_wb"
+ngram_min = 2
+ngram_max = 4
+min_df = 2
+max_df = 0.3
+
+[[c3]]
+analyzer = "char_wb"
+ngram_min = 2
+ngram_max = 4
+min_df = 2
+max_df = 1.0
+name_repeat = 2   # 商品名を 2 回結合（説明文の定型文に対し商品名を重視）
+
+# EXP-C4: C3 で選んだ TF-IDF を固定し、SVD の有無 × クラスタ数を比較
+[c4]
+n_clusters = [5, 10, 20, 30]
+svd_components = [0, 100]   # 0 = SVD なし
+kmeans_n_init = 10
+max_neighbor_clusters = 3
+
+[latency]
+repeats = 3
+large_n_items = 10000       # 処理時間・モデルサイズのみ計測する拡大条件（品質評価には使わない）
+large_seed = 7
+large_n_queries = 300
+
+[output]
+results_json = "ml/reports/ml02b_results.json"   # 集計値（Git 管理）
+model_dir = "ml/models/recommendation_ja"         # 学習済みモデル（Git 管理外）
