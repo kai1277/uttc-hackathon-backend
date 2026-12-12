@@ -24,7 +24,10 @@ def _apply_common_error_schemas(schema: dict[str, Any]) -> None:
     )
     for name, definition in defs.get("$defs", {}).items():
         existing = components.get(name)
-        if existing is not None and existing != definition:
+        # 業務ルーターが共通モデルを参照している状態で同名の別モデルがあると、FastAPI は両方を
+        # "<module>__<name>" に改名する。上書きはされないが契約と名前がずれるので、同じく失敗させる
+        renamed = any(other.endswith(f"__{name}") for other in components)
+        if renamed or (existing is not None and existing != definition):
             # 同名の別モデルを上書きしない（共通モデルは Common* の固有名を使う）
             raise RuntimeError(f"OpenAPI component name conflict: {name}")
         components[name] = definition
