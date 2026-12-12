@@ -1,0 +1,1306 @@
+openapi: 3.1.0
+info:
+  title: 次世代フリマアプリ API
+  version: 0.3.0-design
+  description: |
+    UTTC Hackathon 2026 次世代フリマアプリの API 設計契約（ARCH-01 / ARCH-01-R1）。
+    業務ルール・異常系の詳細は docs/api-contract.md を参照。検証は docs/scripts/check_contract.py。
+
+    - 業務 API は /api 配下。フィールド名は snake_case、ID は UUID、日時は UTC の ISO 8601（Z 付き）、金額は日本円の整数（1〜9999999）。
+    - 認証は Firebase ID トークンを `Authorization: Bearer` で送る。各操作の `x-auth` は認証マトリクスの区分
+      （none: 認証処理なし / optional: 任意 / required: 必須 / registration: 未登録ユーザーの登録）。
+    - エラーは共通形式 `{"error": {"code", "message", "details"}}`。想定外のエラー（処理中の DB 接続障害を含む）は
+      500 `internal_error`（各操作には記載しない）。
+    - 画像 URL は非公開 GCS の V4 署名付き URL（GET のみ、15 分）。DB には保存せず、レスポンスのたびに発行する。
+    - `x-contract-status: provisional` が付いた操作・スキーマは AI/ML の結果に依存する暫定仕様。それ以外は確定。
+servers:
+  - url: http://localhost:8080
+    description: ローカル
+tags:
+  - name: health
+    description: 公開ヘルスチェック（既存・変更しない）
+  - name: users
+  - name: items
+  - name: transactions
+  - name: ai
+    description: AI・ML（詳細な入出力は暫定）
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: health
+      summary: アプリの起動確認（既存）
+      x-auth: none
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+              example: { status: ok, detail: FastAPI on Cloud Run is running }
+  /health/db:
+    get:
+      tags: [health]
+      operationId: health_db
+      summary: DB 接続確認（既存）
+      x-auth: none
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+              example: { status: ok, detail: Database available }
+        "503":
+          description: DB を利用できない
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+              example: { status: ng, detail: Database unavailable }
+  /health/gemini:
+    get:
+      tags: [health]
+      operationId: health_gemini
+      summary: Gemini の設定有無の確認（既存。通信はしない）
+      x-auth: none
+      security: []
+      responses:
+        "200":
+          description: 設定あり
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+              example: { status: ok, detail: Gemini configured }
+        "503":
+          description: 設定なし
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+              example: { status: ng, detail: Gemini not configured }
+
+  # ------------------------------------------------------------------ users
+  /api/users:
+    post:
+      tags: [users]
+      operationId: create_user
+      summary: ユーザー登録（検証済みトークンの uid で登録）
+      description: "有効なトークンを持つ未登録ユーザーだけが登録できる。登録済みなら 409（FE は GET /api/me で確認する）。"
+      x-auth: registration
+      security:
+        - firebaseBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserCreate" }
+            example: { display_name: たろう }
+      responses:
+        "201":
+          description: 作成
+          headers:
+            Location:
+              description: "/api/me"
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserMe" }
+              example:
+                id: 8d0e7a52-1f7c-4a0b-9f45-2b1c3d4e5f60
+                display_name: たろう
+                created_at: "2026-12-12T03:15:00Z"
+                updated_at: "2026-12-12T03:15:00Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: "user_already_exists（登録済み。同時登録の UNIQUE 違反を含む）"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              example:
+                error: { code: user_already_exists, message: このアカウントは既に登録されています, details: null }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/me:
+    get:
+      tags: [users]
+      operationId: get_me
+      summary: 自分の情報
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserMe" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+    patch:
+      tags: [users]
+      operationId: update_me
+      summary: 自分の情報の更新
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserUpdate" }
+            example: { display_name: たろう2 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserMe" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/users/{user_id}:
+    get:
+      tags: [users]
+      operationId: get_user
+      summary: 公開プロフィール
+      x-auth: none
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserPublic" }
+              example:
+                id: 8d0e7a52-1f7c-4a0b-9f45-2b1c3d4e5f60
+                display_name: たろう
+                created_at: "2026-12-12T03:15:00Z"
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/users/{user_id}/items:
+    get:
+      tags: [users, items]
+      operationId: list_user_items
+      summary: ユーザーの出品一覧
+      description: "status 省略時は listed / reserved / sold。status=withdrawn は本人のみ（それ以外は 403 forbidden）。"
+      x-auth: optional
+      security:
+        - {}
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/ItemStatus" }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemSummaryPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  # ------------------------------------------------------------------ items
+  /api/items:
+    get:
+      tags: [items]
+      operationId: search_items
+      summary: 商品検索・一覧（listed のみ）
+      x-auth: none
+      security: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: "空白区切りの各語（最大 5 語）が name / description / brand に部分一致（AND、大文字小文字無視）"
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: category_id
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: condition
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/ItemCondition" }
+        - name: min_price
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Price" }
+        - name: max_price
+          in: query
+          required: false
+          description: "min_price より小さい場合は 422"
+          schema: { $ref: "#/components/schemas/Price" }
+        - name: sort
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/ItemSort" }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemSummaryPage" }
+              example:
+                items:
+                  - id: 5b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+                    name: 白スニーカー 26cm
+                    price: 3200
+                    condition: good
+                    status: listed
+                    category_id: 0b6f7c2e-1a2b-4c3d-8e4f-5a6b7c8d9e01
+                    seller_id: 8d0e7a52-1f7c-4a0b-9f45-2b1c3d4e5f60
+                    thumbnail_url: "https://storage.googleapis.com/your-image-bucket/images/7a9c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e.jpg?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=900&X-Goog-Signature=abc123"
+                    created_at: "2026-12-12T03:20:00Z"
+                total: 1
+                limit: 20
+                offset: 0
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+    post:
+      tags: [items]
+      operationId: create_item
+      summary: 出品
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemCreate" }
+            example:
+              name: 白スニーカー 26cm
+              description: 数回着用しました。箱なし。
+              brand: null
+              condition: good
+              price: 3200
+              category_id: 0b6f7c2e-1a2b-4c3d-8e4f-5a6b7c8d9e01
+              image_ids:
+                - 1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f
+      responses:
+        "201":
+          description: 作成
+          headers:
+            Location:
+              description: "/api/items/{item_id}"
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemDetail" }
+        "400": { $ref: "#/components/responses/InvalidImageOrCategory" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/items/{item_id}:
+    get:
+      tags: [items]
+      operationId: get_item
+      summary: 商品詳細（withdrawn は出品者のみ）
+      x-auth: optional
+      security:
+        - {}
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemDetail" }
+              example:
+                id: 5b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+                name: 白スニーカー 26cm
+                description: 数回着用しました。箱なし。
+                brand: null
+                condition: good
+                price: 3200
+                status: listed
+                category: { id: 0b6f7c2e-1a2b-4c3d-8e4f-5a6b7c8d9e01, name: メンズ, sort_order: 20 }
+                seller:
+                  id: 8d0e7a52-1f7c-4a0b-9f45-2b1c3d4e5f60
+                  display_name: たろう
+                  created_at: "2026-12-12T03:15:00Z"
+                images:
+                  - id: 6e7f8a9b-0c1d-4e2f-9a3b-4c5d6e7f8a9b
+                    url: "https://storage.googleapis.com/your-image-bucket/images/7a9c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e.jpg?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=900&X-Goog-Signature=abc123"
+                    sort_order: 0
+                created_at: "2026-12-12T03:20:00Z"
+                updated_at: "2026-12-12T03:20:00Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+    patch:
+      tags: [items]
+      operationId: update_item
+      summary: 商品の編集（出品者・listed のみ）
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemUpdate" }
+            example: { price: 2800 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemDetail" }
+        "400": { $ref: "#/components/responses/InvalidImageOrCategory" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ItemNotEditable" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+    delete:
+      tags: [items]
+      operationId: withdraw_item
+      summary: 出品の取り消し（status を withdrawn にする論理削除・冪等）
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "204":
+          description: 取り消し済み
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ItemNotEditable" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/categories:
+    get:
+      tags: [items]
+      operationId: list_categories
+      summary: カテゴリ一覧（ページネーションなし）
+      x-auth: none
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CategoryList" }
+              example:
+                items:
+                  - { id: 2f3a4b5c-6d7e-4f80-9a1b-2c3d4e5f6a7b, name: レディース, sort_order: 10 }
+                  - { id: 0b6f7c2e-1a2b-4c3d-8e4f-5a6b7c8d9e01, name: メンズ, sort_order: 20 }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/images:
+    post:
+      tags: [items]
+      operationId: upload_image
+      summary: 商品画像のアップロード（1 枚。未紐付けとして 24 時間保持。URL は返さない）
+      description: |
+        Pillow で実際にデコードして検証し、EXIF Orientation を反映してから再エンコードする（メタデータは除去）。
+        保存されるのは再エンコード後のデータだけで、content_type と size_bytes は保存後の値。
+        リクエスト全体は 6 MiB 以下、ファイル本体と保存後のファイルはそれぞれ 5 MiB（5,242,880 バイト）以下、総画素数は 20,000,000 以下。
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/ImageUploadForm" }
+      responses:
+        "201":
+          description: 作成（Location ヘッダーなし）
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImageUpload" }
+              example:
+                id: 1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f
+                content_type: image/jpeg
+                size_bytes: 482133
+                created_at: "2026-12-12T03:18:00Z"
+                expires_at: "2026-12-13T03:18:00Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: upload_limit_exceeded（有効な未紐付け画像が 20 件）
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              example:
+                error: { code: upload_limit_exceeded, message: アップロード済みの画像が多すぎます。出品に使用してから再度お試しください, details: null }
+        "413":
+          description: "payload_too_large / image_dimensions_too_large / processed_image_too_large"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              examples:
+                payload_too_large:
+                  value:
+                    error: { code: payload_too_large, message: 画像のサイズは 5MB 以下にしてください, details: null }
+                image_dimensions_too_large:
+                  value:
+                    error: { code: image_dimensions_too_large, message: 画像の解像度が大きすぎます, details: null }
+                processed_image_too_large:
+                  value:
+                    error: { code: processed_image_too_large, message: 画像を処理できませんでした。サイズを小さくして再度お試しください, details: null }
+        "415":
+          description: "unsupported_media_type / corrupted_image / animated_image_not_supported"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              examples:
+                unsupported_media_type:
+                  value:
+                    error: { code: unsupported_media_type, message: JPEG・PNG・WebP の画像を選択してください, details: null }
+                corrupted_image:
+                  value:
+                    error: { code: corrupted_image, message: 画像を読み込めませんでした, details: null }
+                animated_image_not_supported:
+                  value:
+                    error: { code: animated_image_not_supported, message: アニメーション画像は使用できません, details: null }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  # ------------------------------------------------------------------ transactions
+  /api/items/{item_id}/purchase:
+    post:
+      tags: [transactions]
+      operationId: purchase_item
+      summary: 購入（擬似決済。価格はサーバーで確定）
+      description: |
+        expected_price は API 上は任意だが FE は必ず送信する。価格照合は購入処理と同一トランザクション内で行い、
+        不一致なら 409 price_changed（購入しない）。取引の価格は items.price からサーバーが確定する。
+        通信障害で結果が不明な場合、FE は自動再送せず GET /api/transactions?item_id=…&role=buyer で確認する。
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PurchaseRequest" }
+            example: { expected_price: 3200 }
+      responses:
+        "201":
+          description: 購入（取引作成）
+          headers:
+            Location:
+              description: "/api/transactions/{transaction_id}"
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: "user_not_registered / cannot_purchase_own_item"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              examples:
+                cannot_purchase_own_item:
+                  value:
+                    error: { code: cannot_purchase_own_item, message: 自分が出品した商品は購入できません, details: null }
+                user_not_registered:
+                  value:
+                    error: { code: user_not_registered, message: ユーザー登録が必要です, details: null }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "item_not_purchasable / price_changed"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              examples:
+                item_not_purchasable:
+                  value:
+                    error: { code: item_not_purchasable, message: この商品は現在購入できません, details: null }
+                price_changed:
+                  value:
+                    error: { code: price_changed, message: 商品の価格が変更されました。最新の価格を確認してください, details: null }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/transactions:
+    get:
+      tags: [transactions]
+      operationId: list_transactions
+      summary: 自分の取引一覧
+      description: |
+        常に自分が当事者（購入者または出品者）の取引だけが対象。role・status・item_id はその範囲をさらに絞り込む（AND）。
+        item_id の商品が存在しない、または当事者の取引がない場合は 200 で items は空（存在を推測させない）。
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [buyer, seller, all]
+            default: all
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/TransactionStatus" }
+        - name: item_id
+          in: query
+          required: false
+          description: "その商品の取引だけに絞る（購入の通信障害時の確認に使う）"
+          schema: { type: string, format: uuid }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TransactionPage" }
+              example: { items: [], total: 0, limit: 20, offset: 0 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/transactions/{transaction_id}:
+    get:
+      tags: [transactions]
+      operationId: get_transaction
+      summary: 取引詳細（当事者のみ。それ以外は 404）
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/TransactionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+              example:
+                id: c4f1a2b3-c4d5-4e6f-8a7b-9c0d1e2f3a4b
+                item:
+                  id: 5b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+                  name: 白スニーカー 26cm
+                  thumbnail_url: "https://storage.googleapis.com/your-image-bucket/images/7a9c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e.jpg?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Expires=900&X-Goog-Signature=abc123"
+                buyer:
+                  id: 2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d
+                  display_name: はなこ
+                  created_at: "2026-12-10T01:00:00Z"
+                seller:
+                  id: 8d0e7a52-1f7c-4a0b-9f45-2b1c3d4e5f60
+                  display_name: たろう
+                  created_at: "2026-12-12T03:15:00Z"
+                my_role: seller
+                price: 3200
+                status: shipped
+                created_at: "2026-12-12T04:00:00Z"
+                updated_at: "2026-12-12T05:00:00Z"
+                shipped_at: "2026-12-12T05:00:00Z"
+                completed_at: null
+                cancelled_at: null
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/transactions/{transaction_id}/ship:
+    post:
+      tags: [transactions]
+      operationId: ship_transaction
+      summary: 発送通知（出品者。purchased → shipped）
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/TransactionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InvalidTransactionStatus" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/transactions/{transaction_id}/complete:
+    post:
+      tags: [transactions]
+      operationId: complete_transaction
+      summary: 受取確認・取引完了（購入者。shipped → completed、商品は sold）
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/TransactionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InvalidTransactionStatus" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /api/transactions/{transaction_id}/cancel:
+    post:
+      tags: [transactions]
+      operationId: cancel_transaction
+      summary: キャンセル（当事者。purchased のみ → cancelled、商品は listed に戻る）
+      x-auth: required
+      security:
+        - firebaseBearer: []
+      parameters:
+        - $ref: "#/components/parameters/TransactionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InvalidTransactionStatus" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  # ------------------------------------------------------------------ ai / ml
+  /api/ai/description:
+    post:
+      tags: [ai]
+      operationId: generate_item_description
+      summary: 商品説明文の生成（Gemini）
+      description: "パス・認証・レスポンスの description は確定。リクエスト項目と利用回数の上限（429）は暫定。"
+      x-auth: required
+      x-contract-status: provisional
+      security:
+        - firebaseBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AiDescriptionRequest" }
+            example:
+              name: 白スニーカー 26cm
+              category_id: 0b6f7c2e-1a2b-4c3d-8e4f-5a6b7c8d9e01
+              brand: null
+              condition: good
+              notes: 数回着用、箱なし
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiDescriptionResponse" }
+              example: { description: シンプルな白のスニーカーです。数回着用しましたが目立った汚れはありません。箱は付属しません。 }
+        "400": { $ref: "#/components/responses/InvalidCategory" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429":
+          description: "too_many_requests（ユーザー単位の利用回数の上限。暫定）"
+          headers:
+            Retry-After:
+              description: 再試行までの秒数
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              example:
+                error: { code: too_many_requests, message: しばらく時間をおいてから再度お試しください, details: null }
+        "503":
+          description: "ai_unavailable（Gemini の障害・タイムアウト）など"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              example:
+                error: { code: ai_unavailable, message: AI 機能を現在利用できません。時間をおいて再度お試しください, details: null }
+
+  /api/ai/price-prediction:
+    post:
+      tags: [ai]
+      operationId: predict_item_price
+      summary: 出品価格の予測（ML-01）
+      description: "パス・認証・predicted_price は確定。入力項目と min_price / max_price は暫定。"
+      x-auth: required
+      x-contract-status: provisional
+      security:
+        - firebaseBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PricePredictionRequest" }
+            example:
+              name: 白スニーカー 26cm
+              description: 数回着用しました。
+              category_id: 0b6f7c2e-1a2b-4c3d-8e4f-5a6b7c8d9e01
+              brand: null
+              condition: good
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PricePredictionResponse" }
+              example: { predicted_price: 3000, min_price: 2400, max_price: 3600 }
+        "400": { $ref: "#/components/responses/InvalidCategory" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503":
+          description: "ml_unavailable（モデル未配置・読み込み失敗）など"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+              example:
+                error: { code: ml_unavailable, message: 価格の予測を現在利用できません, details: null }
+
+  /api/items/{item_id}/similar:
+    get:
+      tags: [ai, items]
+      operationId: list_similar_items
+      summary: 類似商品（ML-02。listed のみ・自身を除く）
+      description: "パス・認証不要・レスポンス形式は確定。類似度の算出方法とフォールバック（同カテゴリの新着）は暫定。"
+      x-auth: none
+      x-contract-status: provisional
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemSummaryPage" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+components:
+  securitySchemes:
+    firebaseBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "Firebase Authentication の ID トークン。サーバーは Firebase Admin SDK で検証する（失効確認は省略。失効したトークンを有効期限まで受理し得る）。"
+
+  parameters:
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ItemId:
+      name: item_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    TransactionId:
+      name: transaction_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: { $ref: "#/components/schemas/PageLimit" }
+    Offset:
+      name: offset
+      in: query
+      required: false
+      schema: { $ref: "#/components/schemas/PageOffset" }
+
+  responses:
+    Unauthorized:
+      description: "認証なし・トークン無効（code=unauthorized）"
+      headers:
+        WWW-Authenticate:
+          description: 'ヘッダーなしは `Bearer realm="api"`、不正・期限切れ等は `Bearer realm="api", error="invalid_token"`'
+          required: true
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          examples:
+            missing:
+              value:
+                error: { code: unauthorized, message: 認証が必要です, details: null }
+            invalid_token:
+              value:
+                error: { code: unauthorized, message: 認証情報が無効です。再度ログインしてください, details: null }
+    Forbidden:
+      description: "forbidden / user_not_registered"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          examples:
+            user_not_registered:
+              value:
+                error: { code: user_not_registered, message: ユーザー登録が必要です, details: null }
+            forbidden:
+              value:
+                error: { code: forbidden, message: この操作を行う権限がありません, details: null }
+    NotFound:
+      description: "not_found（存在しない、または閲覧権限がない）"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          example:
+            error: { code: not_found, message: 対象が見つかりません, details: null }
+    InvalidImageOrCategory:
+      description: "invalid_image / invalid_category"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          examples:
+            invalid_image:
+              value:
+                error: { code: invalid_image, message: 使用できない画像が含まれています, details: null }
+            invalid_category:
+              value:
+                error: { code: invalid_category, message: カテゴリが見つかりません, details: null }
+    InvalidCategory:
+      description: invalid_category
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          example:
+            error: { code: invalid_category, message: カテゴリが見つかりません, details: null }
+    ItemNotEditable:
+      description: item_not_editable
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          example:
+            error: { code: item_not_editable, message: 販売中の商品のみ変更できます, details: null }
+    InvalidTransactionStatus:
+      description: invalid_transaction_status
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          example:
+            error: { code: invalid_transaction_status, message: 現在の取引状態ではこの操作を行えません, details: null }
+    ValidationError:
+      description: "入力検証エラー（validation_error）"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonValidationErrorResponse" }
+          example:
+            error:
+              code: validation_error
+              message: 入力内容に誤りがあります
+              details:
+                - { loc: [body, price], type: greater_than_equal, msg: 値が小さすぎます }
+    ServiceUnavailable:
+      description: "database_unavailable / auth_unavailable / storage_unavailable など"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CommonErrorResponse" }
+          examples:
+            database_unavailable:
+              value:
+                error: { code: database_unavailable, message: データベースに接続できません, details: null }
+            auth_unavailable:
+              value:
+                error: { code: auth_unavailable, message: 現在サービスを利用できません。時間をおいて再度お試しください, details: null }
+            storage_unavailable:
+              value:
+                error: { code: storage_unavailable, message: 現在サービスを利用できません。時間をおいて再度お試しください, details: null }
+
+  schemas:
+    # ---------------------------------------------------------------- 共通エラー（既存実装: app/schemas/errors.py）
+    CommonErrorBody:
+      type: object
+      required: [code, message, details]
+      properties:
+        code: { type: string, description: 機械可読な snake_case のエラーコード }
+        message: { type: string, description: 画面に表示してよい文言 }
+        details:
+          description: "補足情報（配列・オブジェクト・null）"
+          anyOf:
+            - { type: array, items: {} }
+            - { type: object, additionalProperties: true }
+            - { type: "null" }
+    CommonErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: "#/components/schemas/CommonErrorBody" }
+    CommonValidationErrorItem:
+      type: object
+      required: [loc, type, msg]
+      properties:
+        loc:
+          type: array
+          description: "エラー位置。先頭は body / query / path / header / cookie。公開可能なフィールド名と配列インデックスのみ"
+          items:
+            anyOf:
+              - { type: string }
+              - { type: integer }
+        type: { type: string, description: "エラー種別（例: missing, int_parsing, invalid_value）" }
+        msg: { type: string, description: "エラー種別に対応する固定メッセージ（入力値は含まない）" }
+    CommonValidationErrorBody:
+      type: object
+      required: [code, message, details]
+      properties:
+        code: { type: string, const: validation_error }
+        message: { type: string }
+        details:
+          type: array
+          items: { $ref: "#/components/schemas/CommonValidationErrorItem" }
+    CommonValidationErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: "#/components/schemas/CommonValidationErrorBody" }
+    HealthStatus:
+      type: object
+      required: [status, detail]
+      properties:
+        status: { type: string, enum: [ok, ng] }
+        detail: { type: string }
+
+    # ---------------------------------------------------------------- 共通の値
+    Price:
+      type: integer
+      minimum: 1
+      maximum: 9999999
+      description: 日本円の整数（商品価格・取引価格・照合価格で共通）
+    PageLimit:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 20
+    PageOffset:
+      type: integer
+      minimum: 0
+      maximum: 10000
+      default: 0
+    SignedImageUrl:
+      type: string
+      format: uri
+      description: "非公開 GCS の V4 署名付き URL（GET のみ、発行から 15 分。受け取り時点の残りは最短 10 分）。保存せず、期限切れ時は元のリソースを再取得する"
+
+    # ---------------------------------------------------------------- Enum
+    ItemCondition:
+      type: string
+      enum: [new, like_new, good, fair, poor, very_poor]
+    ItemStatus:
+      type: string
+      enum: [listed, reserved, sold, withdrawn]
+    TransactionStatus:
+      type: string
+      enum: [purchased, shipped, completed, cancelled]
+    TransactionRole:
+      type: string
+      enum: [buyer, seller]
+    ItemSort:
+      type: string
+      enum: [newest, price_asc, price_desc]
+      default: newest
+
+    # ---------------------------------------------------------------- users
+    UserCreate:
+      type: object
+      additionalProperties: false
+      required: [display_name]
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 50, description: 前後の空白を除去して検証 }
+    UserUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 50 }
+    UserPublic:
+      type: object
+      description: "公開ユーザー情報（firebase_uid 等の認証情報は含めない）"
+      required: [id, display_name, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        display_name: { type: string, minLength: 1, maxLength: 50 }
+        created_at: { type: string, format: date-time }
+    UserMe:
+      type: object
+      required: [id, display_name, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        display_name: { type: string, minLength: 1, maxLength: 50 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    # ---------------------------------------------------------------- items
+    Category:
+      type: object
+      required: [id, name, sort_order]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 50 }
+        sort_order: { type: integer, minimum: 0 }
+    CategoryList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Category" }
+    ItemImage:
+      type: object
+      required: [id, url, sort_order]
+      properties:
+        id: { type: string, format: uuid }
+        url: { $ref: "#/components/schemas/SignedImageUrl" }
+        sort_order: { type: integer, minimum: 0, maximum: 4 }
+    ItemSummary:
+      type: object
+      required: [id, name, price, condition, status, category_id, seller_id, thumbnail_url, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        price: { $ref: "#/components/schemas/Price" }
+        condition: { $ref: "#/components/schemas/ItemCondition" }
+        status: { $ref: "#/components/schemas/ItemStatus" }
+        category_id: { type: string, format: uuid }
+        seller_id: { type: string, format: uuid }
+        thumbnail_url:
+          $ref: "#/components/schemas/SignedImageUrl"
+          description: "sort_order=0 の画像の署名付き URL（商品は常に 1 枚以上の画像を持つ）"
+        created_at: { type: string, format: date-time }
+    ItemDetail:
+      type: object
+      required: [id, name, description, brand, condition, price, status, category, seller, images, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        brand: { type: [string, "null"], minLength: 1, maxLength: 100 }
+        condition: { $ref: "#/components/schemas/ItemCondition" }
+        price: { $ref: "#/components/schemas/Price" }
+        status: { $ref: "#/components/schemas/ItemStatus" }
+        category: { $ref: "#/components/schemas/Category" }
+        seller: { $ref: "#/components/schemas/UserPublic" }
+        images:
+          type: array
+          description: sort_order 昇順
+          minItems: 1
+          maxItems: 5
+          items: { $ref: "#/components/schemas/ItemImage" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ItemCreate:
+      type: object
+      additionalProperties: false
+      required: [name, description, condition, price, category_id, image_ids]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        brand:
+          description: "任意。空文字は null に正規化"
+          type: [string, "null"]
+          maxLength: 100
+        condition: { $ref: "#/components/schemas/ItemCondition" }
+        price: { $ref: "#/components/schemas/Price" }
+        category_id: { type: string, format: uuid }
+        image_ids:
+          type: array
+          description: "POST /api/images の id（本人・有効な未紐付け）。配列の順が表示順"
+          minItems: 1
+          maxItems: 5
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    ItemUpdate:
+      type: object
+      additionalProperties: false
+      description: "すべて任意。brand のみ null で削除可。image_ids は全体の置き換え（この商品の既存の ItemImage.id と本人の ImageUpload.id を混在可）"
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        brand:
+          type: [string, "null"]
+          maxLength: 100
+        condition: { $ref: "#/components/schemas/ItemCondition" }
+        price: { $ref: "#/components/schemas/Price" }
+        category_id: { type: string, format: uuid }
+        image_ids:
+          type: array
+          minItems: 1
+          maxItems: 5
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    ItemSummaryPage:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: "#/components/schemas/ItemSummary" }
+        total: { type: integer, minimum: 0 }
+        limit: { $ref: "#/components/schemas/PageLimit" }
+        offset: { $ref: "#/components/schemas/PageOffset" }
+    ImageUploadForm:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: "JPEG / PNG / WebP、5 MiB 以下、20,000,000 画素以下、アニメーション不可（形式はサーバーがデコードして判定）"
+    ImageUpload:
+      type: object
+      description: 未紐付け画像。第三者に公開しないため URL を含めない（プレビューは FE のローカルファイルを使う）
+      required: [id, content_type, size_bytes, created_at, expires_at]
+      properties:
+        id: { type: string, format: uuid, description: 出品時の image_ids に指定する ID }
+        content_type:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+          description: 保存後（再エンコード後）の形式
+        size_bytes:
+          type: integer
+          minimum: 1
+          maximum: 5242880
+          description: 保存後（再エンコード後）のバイト数
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, description: "created_at の 24 時間後。これを過ぎると商品に紐付けできない" }
+
+    # ---------------------------------------------------------------- transactions
+    PurchaseRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        expected_price:
+          $ref: "#/components/schemas/Price"
+          description: "購入確認画面の価格。API 上は任意だが FE は必ず送信する。照合だけに使い、取引価格はサーバーが items.price から確定する"
+    TransactionItem:
+      type: object
+      required: [id, name, thumbnail_url]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        thumbnail_url:
+          description: "署名付き URL。商品が withdrawn で閲覧者が出品者でない場合は null"
+          anyOf:
+            - { $ref: "#/components/schemas/SignedImageUrl" }
+            - { type: "null" }
+    Transaction:
+      type: object
+      required: [id, item, buyer, seller, my_role, price, status, created_at, updated_at, shipped_at, completed_at, cancelled_at]
+      properties:
+        id: { type: string, format: uuid }
+        item: { $ref: "#/components/schemas/TransactionItem" }
+        buyer: { $ref: "#/components/schemas/UserPublic" }
+        seller: { $ref: "#/components/schemas/UserPublic" }
+        my_role: { $ref: "#/components/schemas/TransactionRole" }
+        price:
+          $ref: "#/components/schemas/Price"
+          description: 購入時にサーバーが確定した価格
+        status: { $ref: "#/components/schemas/TransactionStatus" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        shipped_at: { type: [string, "null"], format: date-time }
+        completed_at: { type: [string, "null"], format: date-time }
+        cancelled_at: { type: [string, "null"], format: date-time }
+    TransactionPage:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: "#/components/schemas/Transaction" }
+        total: { type: integer, minimum: 0 }
+        limit: { $ref: "#/components/schemas/PageLimit" }
+        offset: { $ref: "#/components/schemas/PageOffset" }
+
+    # ---------------------------------------------------------------- ai / ml（暫定）
+    AiDescriptionRequest:
+      type: object
+      x-contract-status: provisional
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        category_id: { type: [string, "null"], format: uuid }
+        brand: { type: [string, "null"], maxLength: 100 }
+        condition:
+          anyOf:
+            - { $ref: "#/components/schemas/ItemCondition" }
+            - { type: "null" }
+        notes: { type: [string, "null"], maxLength: 500, description: 出品者のメモ・特徴 }
+    AiDescriptionResponse:
+      type: object
+      x-contract-status: provisional
+      required: [description]
+      properties:
+        description: { type: string, maxLength: 2000 }
+    PricePredictionRequest:
+      type: object
+      x-contract-status: provisional
+      additionalProperties: false
+      required: [name, category_id, condition]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: [string, "null"], maxLength: 2000 }
+        category_id: { type: string, format: uuid }
+        brand: { type: [string, "null"], maxLength: 100 }
+        condition: { $ref: "#/components/schemas/ItemCondition" }
+    PricePredictionResponse:
+      type: object
+      x-contract-status: provisional
+      required: [predicted_price, min_price, max_price]
+      properties:
+        predicted_price: { $ref: "#/components/schemas/Price" }
+        min_price:
+          anyOf:
+            - { $ref: "#/components/schemas/Price" }
+            - { type: "null" }
+        max_price:
+          anyOf:
+            - { $ref: "#/components/schemas/Price" }
+            - { type: "null" }
