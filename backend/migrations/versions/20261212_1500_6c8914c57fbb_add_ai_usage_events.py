@@ -44,9 +44,7 @@ def upgrade() -> None:
         ["user_id", "created_at"],
     )
     # サービス全体の当日の件数
-    op.create_index(
-        op.f("ix_ai_usage_events_created_at"), "ai_usage_events", ["created_at"]
-    )
+    op.create_index(op.f("ix_ai_usage_events_created_at"), "ai_usage_events", ["created_at"])
 
 
 def downgrade() -> None:

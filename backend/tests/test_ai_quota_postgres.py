@@ -194,8 +194,9 @@ def test_different_users_concurrent_requests_do_not_exceed_global_limit(factory)
     assert gemini.calls == 10
     assert _count(factory) == 10
     now = datetime.now(UTC)
-    until_midnight = (now.replace(hour=0, minute=0, second=0, microsecond=0)
-                      + timedelta(days=1) - now).total_seconds()
+    until_midnight = (
+        now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1) - now
+    ).total_seconds()
     assert all(abs(r - until_midnight) <= 120 for r in retry_afters)
 
 

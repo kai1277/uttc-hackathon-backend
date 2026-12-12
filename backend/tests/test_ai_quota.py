@@ -275,7 +275,9 @@ def test_limits_must_be_positive_integers(monkeypatch, name, value):
 
 
 def test_sdk_does_not_retry_without_retry_options():
-    """共通クライアントは retry_options=None。SDK はその場合 1 回だけ試行する（暗黙の再試行なし）。
+    """共通クライアントは retry_options=None。
+
+    SDK はその場合 1 回だけ試行する（暗黙の再試行なし）。
     """
     stop = _api_client.retry_args(None)["stop"]
     assert stop.max_attempt_number == 1
@@ -440,7 +442,7 @@ def test_api_lock_error_does_not_call_gemini(api, monkeypatch):
 def test_openapi_documents_429_with_retry_after():
     spec = create_app().openapi()
     res429 = spec["paths"][URL]["post"]["responses"]["429"]
-    assert res429["headers"]["Retry-After"]["schema"] == {"type": "integer"}
+    assert res429["headers"]["Retry-After"]["schema"] == {"type": "integer", "minimum": 1}
     assert res429["content"]["application/json"]["schema"] == {
         "$ref": "#/components/schemas/CommonErrorResponse"
     }

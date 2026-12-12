@@ -102,6 +102,13 @@ erDiagram
         timestamptz completed_at "NULL 可"
         timestamptz cancelled_at "NULL 可"
     }
+    users ||--o{ ai_usage_events : "user_id"
+    ai_usage_events {
+        uuid id PK
+        uuid user_id FK
+        timestamptz created_at
+    }
+
     image_uploads {
         uuid id PK
         uuid uploader_id FK
@@ -113,7 +120,7 @@ erDiagram
     }
 ```
 
-テーブル: 主要 5 テーブル＋ `image_uploads`（D1）【確定】。`item_clusters`（ML）は対象外。
+テーブル: 主要 5 テーブル＋ `image_uploads`（D1）＋ `ai_usage_events`（AI-01-L）【確定】。`item_clusters`（ML）は対象外。
 
 ---
 
@@ -142,6 +149,7 @@ erDiagram
 | `item_images.item_id` | `items.id` | CASCADE | 画像は商品の従属データ |
 | `transactions.item_id` | `items.id` | RESTRICT | 取引履歴を消さない |
 | `transactions.buyer_id` | `users.id` | RESTRICT | 同上 |
+| `ai_usage_events.user_id` | `users.id` | RESTRICT | 利用履歴を保持（§5.7） |
 | `image_uploads.uploader_id` | `users.id` | CASCADE | 未紐付けの一時データ |
 
 - CASCADE で消えるのは DB 行だけで、GCS のオブジェクトは消えない（§9.6 の回収で処理）。
@@ -396,6 +404,23 @@ CREATE INDEX ix_image_uploads_expires_at             ON image_uploads (expires_a
 **画像の処理権の原則**: `image_uploads` の行を `DELETE … RETURNING` で**実際に削除できたトランザクションだけ**が、
 その画像を「紐付ける」または「GCS から削除する」権利を持つ。商品登録と期限切れの回収の両方がこの原則に従うため、
 同じ画像が両方で処理されることはない（§9.4）。
+
+### 5.7 ai_usage_events【確定（AI-01-L）】
+
+利用枠の確保 1 回につき 1 行を記録する。商品名・プロンプト・生成文章は保存しない。
+現行仕様にユーザー削除 API はなく、退会・データ削除は対象外のため、外部キーは `ON DELETE RESTRICT` とする。利用履歴の定期削除は未実装。
+
+```sql
+CREATE TABLE ai_usage_events (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_ai_usage_events_user_id_created_at ON ai_usage_events (user_id, created_at);
+CREATE INDEX ix_ai_usage_events_created_at ON ai_usage_events (created_at);
+```
+
+Alembic revision `6c8914c57fbb`（down_revision `4f662c8e9ef3`）で追加する。1 段階の downgrade ではこのテーブルと利用履歴、関連インデックスを削除する。
 
 ---
 

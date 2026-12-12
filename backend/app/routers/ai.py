@@ -18,7 +18,7 @@ _DESCRIPTION_RESPONSES[429] = {
     "headers": {
         "Retry-After": {
             "description": "該当するすべての上限が解除されるまでの秒数",
-            "schema": {"type": "integer"},
+            "schema": {"type": "integer", "minimum": 1},
         }
     },
 }

@@ -23,7 +23,7 @@ tags:
   - name: items
   - name: transactions
   - name: ai
-    description: AI・ML（詳細な入出力は暫定）
+    description: AI・ML（価格予測・類似商品は暫定）
 
 paths:
   /health:
@@ -714,9 +714,12 @@ paths:
       tags: [ai]
       operationId: generate_item_description
       summary: 商品説明文の生成（Gemini）
-      description: "パス・認証・レスポンスの description は確定。リクエスト項目と利用回数の上限（429）は暫定。"
+      description: |
+        登録済みユーザー専用。テキスト入力のみ。未入力の商品情報を補わず、日本語で
+        300〜500 文字程度（最大 2000 文字）を生成し、ユーザーが確認・編集する。
+        Gemini は既定で最大 2048 トークン、タイムアウト 30 秒、自動リトライなし。
+        既定の上限はユーザーごとに直近 60 秒で 5 回、UTC 日次で 50 回、サービス全体で UTC 日次 500 回。
       x-auth: required
-      x-contract-status: provisional
       security:
         - firebaseBearer: []
       requestBody:
@@ -736,22 +739,22 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AiDescriptionResponse" }
-              example: { description: シンプルな白のスニーカーです。数回着用しましたが目立った汚れはありません。箱は付属しません。 }
+              example: { description: シンプルな白のスニーカーです。数回着用しました。箱は付属しません。 }
         "400": { $ref: "#/components/responses/InvalidCategory" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/ValidationError" }
         "429":
-          description: "too_many_requests（ユーザー単位の利用回数の上限。暫定）"
+          description: "rate_limit_exceeded（ユーザーまたはサービス全体の利用上限）"
           headers:
             Retry-After:
-              description: 再試行までの秒数
-              schema: { type: integer }
+              description: 該当する全制限の解除待ち時間の最大値を秒単位で切り上げた値
+              schema: { type: integer, minimum: 1 }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CommonErrorResponse" }
               example:
-                error: { code: too_many_requests, message: しばらく時間をおいてから再度お試しください, details: null }
+                error: { code: rate_limit_exceeded, message: AI の利用回数の上限に達しました。時間をおいて再度お試しください, details: null }
         "503":
           description: "ai_unavailable（Gemini の障害・タイムアウト）など"
           content:
@@ -1260,10 +1263,9 @@ components:
         limit: { $ref: "#/components/schemas/PageLimit" }
         offset: { $ref: "#/components/schemas/PageOffset" }
 
-    # ---------------------------------------------------------------- ai / ml（暫定）
+    # ---------------------------------------------------------------- ai / ml
     AiDescriptionRequest:
       type: object
-      x-contract-status: provisional
       additionalProperties: false
       required: [name]
       properties:
@@ -1277,7 +1279,6 @@ components:
         notes: { type: [string, "null"], maxLength: 500, description: 出品者のメモ・特徴 }
     AiDescriptionResponse:
       type: object
-      x-contract-status: provisional
       required: [description]
       properties:
         description: { type: string, maxLength: 2000 }
